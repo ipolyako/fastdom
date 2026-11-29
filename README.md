@@ -76,9 +76,9 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261128-135718-2bc4646f** — November 28, 2026.
+**Beta 20261129-061756-b50447a1** — November 29, 2026.
 
-Adds the advisory ORB Desk in Scanners: opening-range candidates with data freshness, completed 1-minute and 5-minute ranges, VWAP, same-time relative volume and benchmark context. The desk explains wait, watch, avoid and no-chase assessments, and refreshes context every 15 seconds. Analyze shortlist requests an advisory catalyst and market-context brief from your configured AI provider. Missing or stale inputs cannot qualify a candidate. The desk does not submit orders.
+Adds local alerts from More > Alerts, charts, Desk and Partner. Build price, session VWAP and 1-minute or 5-minute opening-range crossing rules, with optional VWAP-side and volume confirmation. Choose live ticks or completed 1-minute candle closes. AI can draft a rule for you to review and explicitly activate. Manage saved alerts with edit, pause/resume, deletion, trigger history, expiry and repeat limits. Existing chart alerts retain their notification settings. Alerts never place orders.
 
 See the [changelog](CHANGELOG.md), [official download](https://fastdom.decoglobal.us/download), [SourceForge mirror](https://sourceforge.net/projects/fastdom/files/beta/), and [disclaimer](https://fastdom.decoglobal.us/disclaimer).
 

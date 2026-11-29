@@ -3242,3 +3242,13 @@ explicit missing inputs in the deterministic table; the watch labels are not ent
 Calls and phase changes are
 journaled locally, including unsuccessful/data-missing states. Closing the window stops
 polling and old assessments expire; no orders are placed, changed or armed.
+
+## Local alert rules and AI drafting
+
+Open **More > Alerts**, the chart's **Alerts** button, or **Create Alert** in Desk or Partner. Desk/Partner copy the text you entered into the alert editor. Describe the condition and select **Draft with AI**, or build it manually. Review the exact symbol, crossing, confirmations, evaluation timing and expiry, then press **Activate reviewed rule**. AI only drafts; no alert is armed by analysis, and no alert places orders.
+
+Supported rules cross above/below a literal price, session VWAP, or the high/low of the first 1 or 5 minutes after 09:30 Eastern. Choose live ticks or completed 1-minute closes. Optional AND conditions require price on the same directional side of VWAP and/or bar volume at least a chosen multiple of the prior 20 completed 1-minute bars. Volume confirmation requires candle-close evaluation and at least 21 session bars. VWAP is a volume-weighted typical price of completed 1-minute bars. Dynamic rules currently support equities during 09:30–16:00 Eastern, not futures sessions or options. Unsupported AI requests are rejected rather than translated into arbitrary indicators or trading instructions.
+
+Rules notify by app sound, toast/activity and saved history. Manage up to 50 saved rules; edit, pause/resume or delete them. New rules expire within 31 days, fire at most once per Eastern session date and stop at their configured total trigger count. Editing and activating a replacement resets that rule's count. The manager also lists existing chart price alerts. Editing a chart alert changes its price/direction in place, preserving its chart line, active/paused state, sound/email settings and original first-quote behavior. Use New to create a richer rule.
+
+FastDOM must remain open with fresh, non-delayed data. No phone app or server is involved. Quotes older than 15 seconds and completed bars more than 90 seconds past their closing time are rejected. History polling runs approximately every 15 seconds plus provider response time; candle-close alerts are not instantaneous. Missing session bars block VWAP/opening-range evaluation. After arming, resuming, restarting, reconnecting or changing data providers, rules establish a new baseline and do not replay crossings that happened while offline. Confirmation must hold on the crossing observation; becoming true later does not trigger. The manager displays waiting states and retains the latest 500 fired events.

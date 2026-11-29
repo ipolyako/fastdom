@@ -1,5 +1,13 @@
 # Release notes
 
+## Beta 20261129-061756-b50447a1 — published November 29, 2026
+
+Adds local alerts from More > Alerts, charts, Desk and Partner. Build price, session VWAP and 1-minute or 5-minute opening-range crossing rules, with optional VWAP-side and volume confirmation. Choose live ticks or completed 1-minute candle closes. AI can draft a rule for you to review and explicitly activate. Manage saved alerts with edit, pause/resume, deletion, trigger history, expiry and repeat limits. Existing chart alerts retain their notification settings. Alerts never place orders.
+
+FastDOM must remain open and receive fresh data; no new server or phone app is required. Dynamic VWAP, opening-range and volume conditions currently support equities during 09:30–16:00 Eastern. Volume confirmation requires 20 prior completed session bars. New rules establish a fresh baseline after arming, restarting or reconnecting and do not replay missed crossings. Unsigned Beta; clean-PC onboarding, live alert data transport and real AI responses remain unverified. Optional Finviz Elite capabilities require your own subscription. Strategy Center and Avatar voice remain excluded from Beta.
+
+Installer SHA-256: `3bb356b0777630f388904cabc10cef8faaad1f5e1ada27a1facd6ffca01ca0d9`
+
 ## Beta 20261128-135718-2bc4646f — published November 28, 2026
 
 Adds the advisory ORB Desk in Scanners: opening-range candidates with data freshness, completed 1-minute and 5-minute ranges, VWAP, same-time relative volume and benchmark context. The desk explains wait, watch, avoid and no-chase assessments, and refreshes context every 15 seconds. Analyze shortlist requests an advisory catalyst and market-context brief from your configured AI provider. Missing or stale inputs cannot qualify a candidate. The desk does not submit orders.
