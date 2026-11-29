@@ -76,17 +76,11 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261127-055602-ae3d01f1** — November 27, 2026.
+**Beta 20261128-135718-2bc4646f** — November 28, 2026.
 
-- Schwab bracket-entry price changes now retain the entry identity and leave target/stop prices unchanged. Partly filled or uncertain entries are rejected before replacement.
-- Momentum Swing rejects stale and replayed confirmations after reset and retains its reservation while a submission is pending.
-- Open Orders keeps uncertain Ninja orders visible for review, with cancellation disabled until their state is actionable.
-- Ctrl+1/2/3 fill the configured quantity presets; Ctrl+Up/Down adjust the draft price by one tick. These shortcuts do not submit orders.
-- The Ninja bridge rejects browser-originated requests and requires the FastDOM desktop header for mutations.
+Adds the advisory ORB Desk in Scanners: opening-range candidates with data freshness, completed 1-minute and 5-minute ranges, VWAP, same-time relative volume and benchmark context. The desk explains wait, watch, avoid and no-chase assessments, and refreshes context every 15 seconds. Analyze shortlist requests an advisory catalyst and market-context brief from your configured AI provider. Missing or stale inputs cannot qualify a candidate. The desk does not submit orders.
 
-Close FastDOM Beta and run the new installer; settings and activation are kept separately. NinjaTrader users: update FastDOM first, use Configuration > Brokers > Install / repair NinjaTrader bridge, then recompile and reload the AddOn. The new bridge requires the updated desktop client.
-
-See the [changelog](CHANGELOG.md), [official download](https://fastdom.decoglobal.us/download), and [SourceForge mirror](https://sourceforge.net/projects/fastdom/files/beta/).
+See the [changelog](CHANGELOG.md), [official download](https://fastdom.decoglobal.us/download), [SourceForge mirror](https://sourceforge.net/projects/fastdom/files/beta/), and [disclaimer](https://fastdom.decoglobal.us/disclaimer).
 
 ## Feedback and support
 

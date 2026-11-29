@@ -1,5 +1,13 @@
 # Release notes
 
+## Beta 20261128-135718-2bc4646f — published November 28, 2026
+
+Adds the advisory ORB Desk in Scanners: opening-range candidates with data freshness, completed 1-minute and 5-minute ranges, VWAP, same-time relative volume and benchmark context. The desk explains wait, watch, avoid and no-chase assessments, and refreshes context every 15 seconds. Analyze shortlist requests an advisory catalyst and market-context brief from your configured AI provider. Missing or stale inputs cannot qualify a candidate. The desk does not submit orders.
+
+Unsigned free Beta. Clean Windows-machine acceptance and customer broker onboarding remain under verification. Live opening-session ORB data, AI research and latency are not yet verified. Context uses polling, not tick streaming; AI research is manually refreshed. Sector and spread qualification are not fully measured. Finviz Elite features require your own subscription. Strategy Center and Avatar voice remain excluded from Beta.
+
+Installer SHA-256: `e10114da6deb9218b67e7752d63828382a122a0709bc9aaf6a7ecabe06219164`
+
 ## Beta 20261127-055602-ae3d01f1 — November 27, 2026
 
 - Schwab bracket-entry price changes now retain the entry identity and leave target/stop prices unchanged. Partly filled or uncertain entries are rejected before replacement.
