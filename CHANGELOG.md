@@ -1,5 +1,13 @@
 # Release notes
 
+## Beta 20261129-143449-ff08d5e6 — published November 29, 2026
+
+Adds historical replay in More > Replay (simulated). Load available recent one-minute history or import a CSV for up to six stocks, then play, pause, step and reset the session. Practice manual trades or 1-minute and 5-minute candle-close ORB with optional AI management. Observe simulated protection, reduce or close positions, stop/resume ORB for a symbol, and export the session. Replay orders stay in a separate simulated account and cannot reach your live broker.
+
+Replay uses minute bars and estimated fills; it does not reproduce tick ordering, exchange queues or historical Finviz shortlists. AI can know historical outcomes, and replay time waits for its reviews, so AI results are practice rather than unbiased performance evidence. Historical data availability depends on your provider. Unsigned Beta; clean-PC onboarding, live history-provider coverage and real AI roundtrips remain unverified. Optional AI and Finviz Elite require your own access.
+
+Installer SHA-256: `0dca3e67a044fce284fde78f1685be58587a87b14593719805e5334c8705c60b`
+
 ## Beta 20261129-061756-b50447a1 — published November 29, 2026
 
 Adds local alerts from More > Alerts, charts, Desk and Partner. Build price, session VWAP and 1-minute or 5-minute opening-range crossing rules, with optional VWAP-side and volume confirmation. Choose live ticks or completed 1-minute candle closes. AI can draft a rule for you to review and explicitly activate. Manage saved alerts with edit, pause/resume, deletion, trigger history, expiry and repeat limits. Existing chart alerts retain their notification settings. Alerts never place orders.

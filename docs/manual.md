@@ -3252,3 +3252,36 @@ Supported rules cross above/below a literal price, session VWAP, or the high/low
 Rules notify by app sound, toast/activity and saved history. Manage up to 50 saved rules; edit, pause/resume or delete them. New rules expire within 31 days, fire at most once per Eastern session date and stop at their configured total trigger count. Editing and activating a replacement resets that rule's count. The manager also lists existing chart price alerts. Editing a chart alert changes its price/direction in place, preserving its chart line, active/paused state, sound/email settings and original first-quote behavior. Use New to create a richer rule.
 
 FastDOM must remain open with fresh, non-delayed data. No phone app or server is involved. Quotes older than 15 seconds and completed bars more than 90 seconds past their closing time are rejected. History polling runs approximately every 15 seconds plus provider response time; candle-close alerts are not instantaneous. Missing session bars block VWAP/opening-range evaluation. After arming, resuming, restarting, reconnecting or changing data providers, rules establish a new baseline and do not replay crossings that happened while offline. Confirmation must hold on the crossing observation; becoming true later does not trigger. The manager displays waiting states and retains the latest 500 fired events.
+
+
+
+# Replay | Historical practice in a simulated account
+
+
+Open **More > Replay (simulated)**. Replay owns a separate simulated account; its trade controls cannot reach the selected live broker. The existing data provider may supply read-only historical bars.
+
+1. Enter up to six comma-separated equity symbols and an Eastern session date, then choose **Load recent history**, or import a CSV. Provider retention determines which recent dates are available.
+2. Set capital, spread, slippage, fee per share, volume participation, risk, direction and 1m/5m range before starting. Choose **Start ORB replay** to run the shared ORB entry/protection lifecycle; leave it off for manual practice. AI management is optional and off by default.
+3. Use **Step 1 minute**, **Play**, **Pause** and the speed selector. Only completed bars appear. Changing the displayed symbol does not stop other symbols.
+4. Buy/Sell, Reduce, Close and Stop/Resume ORB operate only on this simulated session. ORB partial reductions follow whole native target tranches. Stop retains existing protection. Manual practice Buy/Sell can reverse a position; Close cancels pending simulated orders and exits the residual on a subsequent bar.
+5. **Export session** saves bars, settings and events. Reopening starts a fresh run, not a resume of previous orders. **Reset** starts over, allowing settings changes. Sessions and AI input/reply records are local under the replay directory.
+
+CSV header (UTC timestamps identify the start of each one-minute candle):
+
+```csv
+symbol,time_utc,open,high,low,close,volume
+TEST,2026-11-24T14:30:00Z,100,101,99,100,10000
+TEST,2026-11-24T14:31:00Z,100,101.1,99.5,101.05,10000
+```
+
+Include every minute starting at the exchange regular-session open; all symbols must have identical coverage within one trading day. Gaps, duplicates, missing timezone offsets and malformed OHLC are rejected. Partial sessions are allowed, clearly ending at the last supplied minute. An open position at end of data remains open in the report; no closing fill is fabricated.
+
+## Fill assumptions and limits
+
+New commands cannot fill on an already revealed candle. Market orders use next open plus spread/slippage. Limit orders have shared per-symbol minute-volume capacity; stops and markets assume full fills. Existing stops win when a candle touches both stop and target; new bracket targets wait until the next bar, while touched stops may execute immediately at adverse gap-aware prices. A sub-minute entry deadline permits a fill only if marketable at the next open, because OHLC cannot locate an intrabar touch before expiration. Simulated capital is checked again at execution.
+
+This is bar replay and ORB workflow practice, not tick/L2 replay or proof of execution quality. Same-bar ordering, short availability, fees beyond the configured per-share amount, halts and real queue priority are not modeled. The selected historical symbols are supplied by you: replay does not reconstruct a historical Finviz shortlist or rank today's winners as if known premarket.
+
+AI receives revealed bars and simulated position evidence; simulated time waits for its bounded review. The model may know historical outcomes and its actual response latency is not reflected in price evolution. Re-running AI can change decisions. Use fixed protection for repeatable mechanical runs; AI runs are practice, not unbiased backtest evidence.
+
+Offline preview: launch the canonical published executable with `--storage-preview --replay-preview`. This opens CSV replay without initializing brokers or loading live accounts.
