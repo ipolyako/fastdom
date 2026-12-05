@@ -611,6 +611,8 @@ The top bar selects the trading broker, symbol, optional NINJA MD feed, and acco
 
 **Broker/account:** establishes the order destination. **Symbol:** establishes the instrument. **Position:** establishes whether an action would open, add, reduce, or reverse exposure. **Quote/age:** establishes whether displayed prices are current. **Size and risk:** establish the inputs used by the selected execution control.
 
+**Changing the symbol:** click the symbol box and type. Every click on the box selects the whole symbol, so the first key replaces it; there is no need to double-click or delete the old one. Press Enter to load. To change one character instead of retyping, move the caret with the arrow keys, Home or End. The symbol boxes in the Chart, FootPrint, options chain, Options Trader, Partner, Pulse, Financials, SpotGamma, L2 Heat and BookMap windows behave the same way.
+
 
 
 The position list shows account holdings; the DOM's position summary concerns the current symbol. Day P/L, realized P/L, and open/unrealized P/L are different measures. They can also differ from a broker's reporting convention or update cadence. A blank value is not necessarily zero.
@@ -623,7 +625,7 @@ AVG COST shows two decimal places for stocks and options (four under a dollar). 
 
 ## Navigation
 
-Chart opens a separate chart. Orders displays working orders. OPT opens the options chain. More contains Watch, Watchlists, L2 Heat, BookMap, FootPrint, Time & Sales, News, Movers, Market, Scan, Quick scans, Options Trader, Partner, Desk, Performance, Margin, Pulse, Trade Copier, SpotGamma, Learn, Help, and About.
+Chart opens a separate chart. Orders displays working orders. OPT opens the options chain. More contains Watch, Watchlists, L2 Heat, BookMap, FootPrint, Time & Sales, News, Movers, Market, Scan, Quick scans, Quick scans group, Options Trader, Partner, Desk, Performance, Margin, Pulse, Trade Copier, SpotGamma, Learn, Help, and About.
 
 
 
@@ -730,6 +732,70 @@ FastDOM saves supported workspace positions and view state. Restored charts keep
 
 
 If a window restores in the wrong position, note whether monitors, scaling, or maximized state changed. Report the affected window and whether it was closed individually or as part of full shutdown. Do not replace a workspace file with an example file as a first troubleshooting step.
+
+
+
+# Workspace | Replay: a past session in the DOM and charts
+
+Click **R** in the DOM header, just before **More**. Choose a day in the previous month, the start and end time in New York time, the symbols, the chart timeframe, the starting balance, the buying power, the speed and the data source, then click **Download and start playback**. The data is downloaded and kept; no file has to be imported.
+
+Replay is a state of FastDOM itself. No second window opens: the main DOM and every open chart switch to the downloaded session where they are.
+
+## How to tell that a replay is running
+
+- **R** is amber.
+- The main window's title starts with **REPLAY - SIMULATED**, and each chart has a gold border and the same words in its title.
+- The trading mode reads **REPLAY — SIMULATED** and the account is a virtual one whose name starts with **PLAYBACK-**.
+- A small bar titled **REPLAY** is open over the DOM. It shows the replay's date and time and holds the play controls.
+
+## The replay control
+
+The **REPLAY** bar opens over the DOM when a replay starts and closes when it ends. Drag it by its title or any empty part to move it; FastDOM remembers the place for the next replay. Clicking it does not take the keyboard away from the DOM, so hotkeys keep working.
+
+- **Play / Pause** is the button with the triangle: it starts the replay clock. While the replay plays it shows two bars and pauses it.
+- **− 10× +** is the speed, from 0.25× to 100× real time. It starts at the speed entered in the setup window and can be changed while the replay plays.
+- **+1m** and **+5m** move forward. Everything in between is applied at once: the charts get the candles, and orders that would have filled on the way are filled. Stops that FastDOM itself watches (virtual stops, trailing stops) see only the price at the new time, not the prices in between.
+- **−1m**, **−5m** and **Start** move back. **Moving back starts the virtual account again**: flat, the starting balance, no orders and no fills. Trailing and virtual stops armed in the replay are switched off. The charts show the session up to the new time.
+- **The slider** is the whole session from start to end. Drag the handle, or click on the line, to move there. Forward and back behave as above.
+- Under the slider: the replay's date and time in this PC's time zone and, on the right, **Playing**, **Paused**, **Moving…** or **Ended**.
+
+A move keeps the replay paused or playing as it was. At the end of the session **Play** and the forward buttons are off: move back to trade the session again, or click **R** to leave.
+
+In a tick session a long move takes time, because every tick on the way is applied: about 3 seconds for each million ticks. A move back is worked out from the start of the session, so late in a busy day it can take 10 seconds or more. The bar shows **Moving…** until the clock is there. Minute sessions move at once.
+
+## Trading in a replay
+
+- Use the DOM and the chart order controls as usual. Orders, positions, cash, buying power and P&L are simulated on the virtual account. No replay order is sent to a broker.
+- The virtual account trades on intraday margin. Its open positions may total the starting balance, plus or minus realized profit, times **Buying power** in the setup window. The default is 4, as in a US day-trading margin account: with a 100,000 balance, positions up to 400,000. Enter 1 for a cash account. It is one number and not a broker's margin rules: every symbol counts the same and there is no overnight requirement.
+- An order that would take the positions over that amount is rejected when it would fill. The buying-power notice states what the order needed and what was left.
+- The costs entered in the setup window (spread, slippage, fee) are included in the account's net P&L.
+- With minute data an order entered inside a minute waits for the next complete candle, and a stop and a target touched in the same candle count as the stop. With Alpaca tick data fills need a recent quote and are limited by the traded size. Neither is a promise of what a real fill would have been.
+- At the chosen end time the replay stops; positions stay on screen and no new order is accepted. Moving the replay back with the REPLAY control starts the session, and the virtual account, again from that time.
+- Click the amber **R** to end the replay. The results are saved beside the downloaded data, and FastDOM returns to the trading mode, account and symbol it had before.
+
+## What happens to live trading during a replay
+
+FastDOM has one broker connection. During a replay it points at the downloaded session, so **FastDOM is disconnected from the live broker until you press R again**. A replay starts without asking, whether or not you hold live positions.
+
+- Orders already resting at the broker (stops, targets, brackets) stay there and the broker keeps working them. FastDOM does not show their fills until the replay ends; it then reads orders and positions again.
+- **Virtual stops do not protect during a replay.** They stay armed, receive no live prices while the replay runs, are never triggered by a replay price, and work again when the replay ends.
+- **Trailing stops are switched off when a replay starts.** Each one says "replay started". The stop order stays at the broker at its last price. Arm the trail again after the replay.
+- AI position management (Manage), the AI trailing stop, Check Trend, News, Momentum Swing Auto-Trade and the Trade Copier do not act during a replay. Momentum Swing is switched off on each chart and stays off until you switch it on again. The Trade Copier's copy switch is turned off and put back as it was.
+- Price alerts do not fire on replay prices and no alert email is sent. Squawk is silent and carries on afterwards.
+- **More**, **Configuration**, the trading-mode selector and **OPT** are disabled until the replay ends.
+
+## What a replay does not change
+
+- The saved trading mode, default account and default symbol. Closing FastDOM during a replay saves the results, and the next start is live as always.
+- The saved workspace. Window places, chart symbols and timeframes are not saved while a replay runs, so FastDOM closed during a replay starts with the windows as they were before it. A window moved or opened during the replay is saved once the replay has ended.
+- The FootPrint history, saved chart candles and the trade history behind the Performance calendar: replay prices and replay fills are not written into them. Performance opened on the virtual account shows that replay's fills only.
+
+## Limits
+
+- US stocks and ETFs only; market, limit, stop, stop-limit, bracket and OCO orders, DAY or GTC. No futures or options.
+- Charts offer minute and daily timeframes of the downloaded symbols. A symbol that was not downloaded shows nothing, and its watchlist row stops updating until the replay ends.
+- No historical Level 2, options, news or AI.
+- Schwab supplies one-minute candles. Alpaca SIP supplies trades and quotes or minutes, if the configured Alpaca account is entitled to them; Alpaca IEX is the IEX exchange only. FastDOM never switches from one source to another by itself.
 
 
 
@@ -933,6 +999,8 @@ General > Enable Reconciler allows existing protective quantities to be resized 
 
 A resize counts only when the broker confirms it. If one resize fails or cannot be confirmed, the Reconciler stops that pass, leaves the existing protective orders in place, and shows **PROTECTION INCOMPLETE** with how much of the position has a confirmed stop (for example "Reported stops 220/327; 107 without confirmed stop coverage"), or says the coverage could not be read. Treat that message as a position that is partly unprotected: check the orders at the broker and add or fix the stop yourself. A common cause is the account's maximum order or position quantity; FastDOM does not split orders or work around a broker limit.
 
+After an add, the exits are enlarged one at a time. On Schwab each one is cancelled and placed again, about five seconds per exit, and until the last one is done the added shares have no stop or target. A new fill stops the resize where it is. If that fill was an exit (a target, a stop, Take 1), the Reconciler finishes the increase on its next pass and shows **RECONCILER: ... finishing the exit resize a fill interrupted**. It does this only when the broker's position is no larger than the position it was sizing for, less the fills FastDOM has seen since. If the broker reports more than that, nothing is enlarged and **PROTECTION INCOMPLETE** shows how many shares have a stop. Before it finishes the increase it waits for the broker's orders to stop changing. Unsettled reads and broker read timeouts are retried up to three attempts, independently of the passes needed to cancel and resize orders. If reads keep failing, **PROTECTION INCOMPLETE** reports the stop count when available, or explicitly says coverage is unavailable. A newer fill cancels the old pass and starts reconciliation for the new position. Apart from this interrupted-increase case, a pass that follows an exit fill only reduces or cancels exits, never enlarges them.
+
 
 
 ## Verification workflow
@@ -966,6 +1034,8 @@ The built-in set has six percentage buttons: **Buy/Cover 10%**, **25%** and **50
 Until 24 November 2026 the built-in percentage buttons were one-way: **Cover %** acted only on a short and **Sell %** only on a long. A copy of FastDOM installed before then exchanges its untouched Cover and Sell buttons for the two-way ones the first time it starts, in the same places and with the same colours and shortcuts. A button you renamed or hid is left as it was, and so is one beside which you had already made the two-way button yourself. If you prefer a one-way button, add it as described below.
 
 Uncheck **On** and press **Save** to hide a button from the trading panel. Its definition remains in Trading Controls so you can enable it again. Remaining buttons close the gaps; Arrange uses only visible buttons.
+
+**Clone**, in the bottom row between **+ Add** and **Delete**, adds a copy of the selected button directly below it and selects the copy. Clone, Delete, Up and Down are greyed out until you click a row in the list. The copy has the same label, colours, behaviour, quantity and order settings, and no shortcut, because a key can belong to one button only. Change what you need, for example the label and the percentage, and press **Save**; until then nothing is kept. One difference to know: the two original **Risk Buy** and **Risk Sell** buttons take their targets from the Order Management template, while a copy of either uses the BRACKET line written in its script. The copy's explanation says so.
 
 In Trading Controls, select a button to see its saved **Behavior**: **Built-in action** or **Script**. Built-in buttons show an explanation instead of an empty script box. The **Action** list contains the implemented actions; quantity controls appear for actions that use them. Price and order type follow the chosen built-in action, rather than a separate template picker. Click the background or text-color swatch to choose a palette color, adjust the color channels, or enter an exact hex value. Apply accepts the color; Cancel leaves it unchanged.
 
@@ -1924,6 +1994,8 @@ Use a modest visible history and sensible range while learning. Very dense displ
 
 More > FootPrint opens executed bid/ask volume by price within each candle. It answers where trading occurred, unlike L2 which describes orders resting in the book. Native trade data and classification are prerequisites.
 
+**Stocks on Schwab data: delta is an estimate.** Schwab does not report which side was the aggressor, and it does not send every trade: about once a second it reports the last price and the volume traded since the previous update. FootPrint places all of that volume at that one price and gives it one side: at or above the ask is buying, at or below the bid is selling, inside the spread it is the side of the midpoint the price is on, and exactly at the midpoint it follows the direction from the previous print. Read the delta of a stock bar as a lean, not a count. Futures from NinjaTrader carry the exchange's own side on every trade and are exact. Bars recorded before noon CT on 4 December 2026 counted every midpoint print as buying. They are rebuilt from the stored prints the first time a symbol's FootPrint history is loaded after the update; the log line is "Footprint sides rebuilt from the print archive". The stored prints have the price and Schwab's side but not the quote, so in a rebuilt bar a print inside the spread is placed by its price alone: nearer the upper cent is buying, nearer the lower cent is selling, exactly halfway or on a cent follows the previous print. On a one-cent-spread symbol this gives the same numbers as live; on a wide-spread stock a rebuilt minute can differ from what live recording would have shown.
+
 
 
 ## Controls and navigation
@@ -1991,6 +2063,8 @@ Open **More > Earnings**. The window shows one US trading day at a time, merged 
 - **Stock Analysis**: detail rows for the current day (EPS and revenue estimates, index membership) and per-day company counts for the week strip.
 
 Each row lists which sources include the company (for example `2/3 N F ·`). Notes flag when only one source lists that date, when sources disagree on before/after market, or when another source has the company on a different date. Use the day strip or **Week** buttons to move; **Today** returns to the current Eastern date. Filters: text, timing, market-cap band (Any; Small below $2B including micro caps; Mid $2B–$10B; Large $10B–$200B; Mega $200B and above — a band hides companies with no reported cap), watchlist symbols only, and two-or-more sources. Click a row or press Enter to make that symbol active in the DOM and charts.
+
+**CREATE WATCHLIST** makes a watchlist from the companies shown, as filtered and in the order on screen (sort a column first to choose the order). It works like the Market Desk's button: the Watchlists window opens with the new list in it, and **Pop out** there opens it with prices. The list is named after the day and the Time filter, for example "Earnings Thu Dec 3 after close"; a name already in use gets a number, and an existing list is never changed. A list holds the first 200 companies shown. A row whose ticker is not a plain stock symbol is left out, and the status line says how many.
 
 Data is read-only public information fetched on demand and cached (Nasdaq and Stock Analysis 15 minutes, Finviz 60 minutes). The Finviz week load is paged slowly (about a minute) and is unavailable for dates outside this and next week, where Nasdaq alone is shown. Estimates are vendor consensus, not issuer confirmation; confirm the date with the company's investor-relations release before trading around it. No AI, broker, order or account data is involved.
 
@@ -2141,7 +2215,7 @@ Press **Save** to keep the filters, order, signal, tickers, MOVE rule and view n
 Open **More > News** for the symbol on the DOM, press **News** in a chart (after the model box) for the chart's symbol, or choose **News** from a position's right-click menu, a watchlist or Movers. The window lists the stock's headlines as Finviz does, newest first: the date on the first headline of each day, the time on every line, the headline, then the source in brackets. Above the list is the stock's own line: symbol, company, price and change today.
 
 - Click a headline to open the article in your browser.
-- Times are US Eastern.
+- News times and dates use your computer's local time zone, including daylight saving time.
 - The first 50 headlines are drawn; **More** at the bottom shows the older ones.
 - Opened from More, the window follows the symbol you select in the main window. Opened from a chart, a position, a watchlist or Movers, it stays on that symbol. The line at the top left says which.
 - Headlines are kept for 5 minutes per symbol. **Refresh** reads them again now.
@@ -2220,7 +2294,43 @@ Open **More > Quick scans**. A small window opens, about 290 by 240 pixels, with
 - It is a search repeated on a timer, as the Screener's Scan is. It is not a stream of trades.
 - Without Finviz Elite the intervals are 1, 2 and 5 minutes, quotes are delayed 1 minute, there is no premarket data and the Elite scans are not offered. With Finviz Elite (Configuration > Services > FINVIZ ELITE) the intervals also include 10 and 30 seconds, the data is real-time, and a run is one small request for only the columns shown.
 - If Finviz stops accepting the Elite token, a scan that needs Elite stops and says so; the other scans carry on with the free pages.
-- The windows are not saved with the workspace. Open them again after FastDOM restarts.
+- The windows that are open when FastDOM closes come back when it is opened again: each in its place and size, with its scan, interval, price filter and sound setting. A scan that was running starts again by itself; one that was stopped stays stopped. A window you closed yourself does not come back. The column order chosen by a heading click is not kept.
+
+# Analysis | Quick scans group: several scans in one window
+
+Open **More > Quick scans group**. One window opens that holds several quick scans and places them itself. Make the window wider or taller and the scans are placed again so that together they always fill it: side by side in a wide window, stacked in a tall one, in rows in between. Nothing in this window places an order. Clicking a row sends its symbol to the DOM.
+
+The group is separate from the Quick scan windows (More > Quick scans). Those still open one window per scan and are not changed by the group.
+
+## What a scan in the group looks like
+
+- A thin top line that says **stopped**, or the time the rows were read and how many there are. The time moves on with every run. **✕** at its right end removes the scan from the group.
+- Under it the same controls as a Quick scan window: the scan, how often it runs, the price filter (**$**), the sound (**♪**) and start (**▶**).
+- The table works as in a Quick scan window: the same ready-made and saved scans, the same colours, a heading click orders the rows, and a red line under the table appears only when a run fails. See "Quick scans: small scan windows" for the scans and the columns.
+
+## Arrange the group
+
+- The first time, the group opens with the first four scans of the list. Pick another scan in any of them.
+- **+ Scan** adds a scan: the next one of the list that the group does not show yet. The group holds up to 8.
+- **✕** on a scan's top line removes it. The others are placed again to fill the window.
+- To move a scan, drag its top line onto another scan and release. The two change places; the scan you would drop on has a gold border while you drag.
+- Drag the window's edge or corner to resize it, or maximize it. The scans are placed left to right, then top to bottom. When the number does not fill every row, the upper rows hold one scan more and the scans of the lower row are wider.
+
+## Start and stop
+
+- **▶** on a scan starts that scan; **■** stops it.
+- **▶ All** in the bar at the top starts every scan of the group. **■ All** stops them all; the rows stay as last read.
+- The window title and the bar say how many scans are running.
+- With many scans on a short interval, runs are sent to Finviz one after another, so each scan may be read a little later than its interval says.
+
+## What is remembered
+
+- The window's place and size, whether it was maximized, and for each scan: which scan it is, its interval, its price filter, its sound setting and whether it was running. They are kept in the user-data folder.
+- A group that is open when FastDOM closes opens again by itself at the next start. A group you closed yourself stays closed until you choose More > Quick scans group; it then comes back as it was.
+- A scan that was running starts again by itself when the group comes back. A scan that was stopped stays stopped.
+- The column order chosen by a heading click is not remembered.
+- Only one group can be open. Choosing More > Quick scans group again brings it to the front.
+- A saved scan that is no longer offered (for example an Elite scan when Finviz Elite is off) becomes the first scan of the list.
 
 # Analysis | Market: breadth, rotation and trend
 
@@ -2525,7 +2635,26 @@ Uses the chart's selected AI model to review completed-candle trendline anchors.
 
 ## Partner
 
-More > Partner opens a focused thesis workspace. Quick questions cover long/short entry assessment, management discussion for an existing position, and comparing long versus short versus waiting. Add your specific thesis and use ANALYZE THESIS. CLEAR removes the conversation/display context in the window; it does not alter the account.
+More > Partner opens a focused thesis workspace. Pick a quick question and use ANALYZE THESIS; you do not have to type a plan. CLEAR removes the conversation/display context in the window; it does not alter the account.
+
+
+
+**Quick questions.** "LONG: entry plan" and "SHORT: entry plan" make Partner build the trade itself: entry price and trigger, stop, first target. "LONG/SHORT: hold, reduce or exit" is for a position you already have. "PICK A SIDE" chooses long or short and gives that side's plan. You can still type your own entry, stop and target, and Partner will judge that plan instead.
+
+
+
+**The answer.** The first lines are the decision:
+
+- **VERDICT** is GO (enter at the current price), WAIT (enter only at the stated price), NO_GO (wrong side here), or for a position HOLD, REDUCE or EXIT. WAIT always comes with a price; Partner may not answer "wait for confirmation" without one.
+- **PLAN** shows side, entry, stop, target and reward/risk. FastDOM works out reward/risk from the three prices; it is not the model's arithmetic. "LEVELS INCONSISTENT" means the stop or target is on the wrong side of the entry: ignore that plan.
+- **TRIGGER** is the event that must happen at the entry price. **VOID IF** says when the plan must not be taken, including how far is too far to chase.
+- **PRICE NOW**, the last line, compares the plan with the price at the moment the answer is shown. An answer takes about a minute, so this line tells you whether the entry has been reached, how far price is from it, the reward/risk from the current price, or that the stop or target has already been passed and the plan is void.
+
+The plan contains prices only, never a quantity. Nothing in it is sent as an order; use CREATE ALERT to be told when the entry price trades.
+
+
+
+**Data quality.** For stocks on Schwab data, trades carry no buyer/seller side and the Level 2 book can be momentarily crossed. Partner then decides from candles, session levels, VWAP and the quote, says so under DATA QUALITY, and lowers its confidence. It still gives a verdict and a plan.
 
 
 
@@ -3255,33 +3384,13 @@ FastDOM must remain open with fresh, non-delayed data. No phone app or server is
 
 
 
-# Replay | Historical practice in a simulated account
 
+### Protection recovery and footprint history (2026-12-04)
 
-Open **More > Replay (simulated)**. Replay owns a separate simulated account; its trade controls cannot reach the selected live broker. The existing data provider may supply read-only historical bars.
+After an entry fill, account snapshots can lag. FastDOM rechecks them and shows **PROTECTION UNVERIFIED** if it cannot establish that the add is reflected. A later changed account snapshot resumes reconciliation; quantities always come from broker-reported positions. If a summary already included a fill before its callback, the relationship may remain unverified even when the reported position has stops. Review native position and stop coverage in that case. On startup, enabled protection reconciliation checks native stop coverage and reports **PROTECTION INCOMPLETE** with the covered/required count. This startup check does not automatically replay an interrupted order submission.
 
-1. Enter up to six comma-separated equity symbols and an Eastern session date, then choose **Load recent history**, or import a CSV. Provider retention determines which recent dates are available.
-2. Set capital, spread, slippage, fee per share, volume participation, risk, direction and 1m/5m range before starting. Choose **Start ORB replay** to run the shared ORB entry/protection lifecycle; leave it off for manual practice. AI management is optional and off by default.
-3. Use **Step 1 minute**, **Play**, **Pause** and the speed selector. Only completed bars appear. Changing the displayed symbol does not stop other symbols.
-4. Buy/Sell, Reduce, Close and Stop/Resume ORB operate only on this simulated session. ORB partial reductions follow whole native target tranches. Stop retains existing protection. Manual practice Buy/Sell can reverse a position; Close cancels pending simulated orders and exits the residual on a subsequent bar.
-5. **Export session** saves bars, settings and events. Reopening starts a fresh run, not a resume of previous orders. **Reset** starts over, allowing settings changes. Sessions and AI input/reply records are local under the replay directory.
+Footprint history now follows the selected market-data provider. Switching providers also refreshes Footprint, Market Pulse tape, Big Trades and Time & Sales. SQLite retains older aggregates whose provider was not recorded, but does not display those as another provider's data. Available provider-labelled native trades reconstruct missing closed minutes. Live classification uses the contemporaneous quote when available; reconstructed historical sides without recorded quotes are estimates, using provider aggressor and chronological price direction. Rebuilt candles include the accepted archive's price range and first/last trade times.
 
-CSV header (UTC timestamps identify the start of each one-minute candle):
+An authoritative empty Schwab depth book clears displayed liquidity. If the chart is too small to fit Gamma status beside or below its session labels, the status box is hidden until space becomes available; manually dragged placement remains user-controlled.
 
-```csv
-symbol,time_utc,open,high,low,close,volume
-TEST,2026-11-24T14:30:00Z,100,101,99,100,10000
-TEST,2026-11-24T14:31:00Z,100,101.1,99.5,101.05,10000
-```
-
-Include every minute starting at the exchange regular-session open; all symbols must have identical coverage within one trading day. Gaps, duplicates, missing timezone offsets and malformed OHLC are rejected. Partial sessions are allowed, clearly ending at the last supplied minute. An open position at end of data remains open in the report; no closing fill is fabricated.
-
-## Fill assumptions and limits
-
-New commands cannot fill on an already revealed candle. Market orders use next open plus spread/slippage. Limit orders have shared per-symbol minute-volume capacity; stops and markets assume full fills. Existing stops win when a candle touches both stop and target; new bracket targets wait until the next bar, while touched stops may execute immediately at adverse gap-aware prices. A sub-minute entry deadline permits a fill only if marketable at the next open, because OHLC cannot locate an intrabar touch before expiration. Simulated capital is checked again at execution.
-
-This is bar replay and ORB workflow practice, not tick/L2 replay or proof of execution quality. Same-bar ordering, short availability, fees beyond the configured per-share amount, halts and real queue priority are not modeled. The selected historical symbols are supplied by you: replay does not reconstruct a historical Finviz shortlist or rank today's winners as if known premarket.
-
-AI receives revealed bars and simulated position evidence; simulated time waits for its bounded review. The model may know historical outcomes and its actual response latency is not reflected in price evolution. Re-running AI can change decisions. Use fixed protection for repeatable mechanical runs; AI runs are practice, not unbiased backtest evidence.
-
-Offline preview: launch the canonical published executable with `--storage-preview --replay-preview`. This opens CSV replay without initializing brokers or loading live accounts.
+If Schwab working exits exceed a newly reported position after a reduction, recovery trims the farthest protective groups first and rechecks before resizing a remaining group. This keeps intermediate replacement quantities within the broker position. Where Schwab rejects an atomic quantity replacement, the existing cancel-and-rebuild operation still has a temporary protection gap; the app verifies cancellation and fresh residual exposure before replacement.

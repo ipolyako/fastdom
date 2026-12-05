@@ -1,5 +1,13 @@
 # Release notes
 
+## Beta 20261205-092508-33c0b4be — published December 5, 2026
+
+Improves market-data recovery when switching providers or reconnecting, prevents repeated trade volume from quote-only Schwab updates, preserves Alpaca trade identities, and keeps NinjaTrader historical downloads separate from live trade tracking. Footprint restores and saves its trade history more consistently, while charts retain live updates during historical refreshes and avoid mixing provider histories. Includes an updated SQLite library with security fixes.
+
+Unsigned early-access Beta. Clean Windows-machine onboarding and live-market verification of these changes remain pending. Historical footprint buy/sell classification can be estimated; older cached minutes without sufficient trade identity evidence remain explicitly unresolved. Start in Simulation and check the displayed data source and freshness before use.
+
+Installer SHA-256: `003ad3dbe24826a5265944982bc91063b32a97bdea70063eb7f0a24600fd7a3f`
+
 ## Beta 20261129-143449-ff08d5e6 — published November 29, 2026
 
 Adds historical replay in More > Replay (simulated). Load available recent one-minute history or import a CSV for up to six stocks, then play, pause, step and reset the session. Practice manual trades or 1-minute and 5-minute candle-close ORB with optional AI management. Observe simulated protection, reduce or close positions, stop/resume ORB for a symbol, and export the session. Replay orders stay in a separate simulated account and cannot reach your live broker.
