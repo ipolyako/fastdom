@@ -76,9 +76,9 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261205-092508-33c0b4be** — December 5, 2026.
+**Beta 20261207-163900-f683c9cc** — December 7, 2026.
 
-Improves market-data recovery when switching providers or reconnecting, prevents repeated trade volume from quote-only Schwab updates, preserves Alpaca trade identities, and keeps NinjaTrader historical downloads separate from live trade tracking. Footprint restores and saves its trade history more consistently, while charts retain live updates during historical refreshes and avoid mixing provider histories. Includes an updated SQLite library with security fixes.
+Finviz Elite stays connected. A temporary Finviz timeout, rate limit, server error or network interruption no longer switches Finviz Elite off until you validate the token again: that one reading uses the fallback source, labelled as such, and the next reading returns to Elite. Elite is switched off only when Finviz refuses the token (an expired subscription or a replaced token), and the log file now records the reason. If an earlier build switched Elite off, press Validate once under Configuration > Services > FINVIZ ELITE after updating.
 
 See the [changelog](CHANGELOG.md), [official download](https://fastdom.decoglobal.us/download), [SourceForge mirror](https://sourceforge.net/projects/fastdom/files/beta/), and [disclaimer](https://fastdom.decoglobal.us/disclaimer).
 

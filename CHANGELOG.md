@@ -1,5 +1,13 @@
 # Release notes
 
+## Beta 20261207-163900-f683c9cc — published December 7, 2026
+
+Finviz Elite stays connected. A temporary Finviz timeout, rate limit, server error or network interruption no longer switches Finviz Elite off until you validate the token again: that one reading uses the fallback source, labelled as such, and the next reading returns to Elite. Elite is switched off only when Finviz refuses the token (an expired subscription or a replaced token), and the log file now records the reason. If an earlier build switched Elite off, press Validate once under Configuration > Services > FINVIZ ELITE after updating.
+
+Unsigned early-access Beta. Clean Windows-machine onboarding remains pending. This change was checked with automated tests and read-only requests to Finviz; behaviour during an actual Finviz outage has not been observed. Finviz Elite is optional and uses your own subscription. Start in Simulation and check the displayed data source and freshness before use.
+
+Installer SHA-256: `4c3459f864d0d9c53079a8bf870a451faf0e57ee586c45698705a7705be32ad4`
+
 ## Beta 20261205-092508-33c0b4be — published December 5, 2026
 
 Improves market-data recovery when switching providers or reconnecting, prevents repeated trade volume from quote-only Schwab updates, preserves Alpaca trade identities, and keeps NinjaTrader historical downloads separate from live trade tracking. Footprint restores and saves its trade history more consistently, while charts retain live updates during historical refreshes and avoid mixing provider histories. Includes an updated SQLite library with security fixes.
