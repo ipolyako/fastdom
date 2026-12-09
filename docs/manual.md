@@ -410,6 +410,9 @@ If a connection fails, check the selected account's paper/live flag and credenti
 
 
 
+
+
+
 # Setup | NinjaTrader bridge, feeds, and futures mappings
 
 FastDOM connects to NinjaTrader through its bridge. NinjaTrader must be running with the required bridge installed and an appropriate data/account connection active. Enabling NinjaTrader in FastDOM alone does not start an external data subscription.
@@ -2797,7 +2800,8 @@ Open the main configuration gear. Save commits changes; some are applied immedia
 
 ## Brokers
 
-Enable the brokers you use; the currently running broker cannot simply be disabled. NinjaTrader settings include bridge URL, default account, allowed accounts, and live-account access. Alpaca uses account rows with credentials and Paper selection. Schwab links to application setup and reconnect. These choices affect which connections are available, not the contents of external broker accounts.
+Enable the brokers you use; the currently running broker cannot simply be disabled.
+NinjaTrader settings include bridge URL, default account, allowed accounts, and live-account access. Alpaca uses account rows with credentials and Paper selection. Schwab links to application setup and reconnect. These choices affect which connections are available, not the contents of external broker accounts.
 
 
 
@@ -2845,6 +2849,8 @@ The tab only reports. It cannot start, stop or change a job, and its counts rese
 # Troubleshooting | Accounts work but charts or Watch do not
 
 Start by identifying what succeeds. A populated Schwab account and positions prove trading/account access, not the independent Market Data Key. "Waiting for price history" plus "Schwab market-data authentication is unavailable" points toward history/data authorization rather than missing account discovery.
+
+When the Schwab sign-in is renewed (the sign-in window finishes, or Configuration > Brokers > Reconnect to Schwab), charts and Watch tiles that showed this message load again by themselves; no restart is needed. Charts and tiles that were already drawn are left as they are. If a tile still shows the message afterwards, Refresh in the Watch toolbar reloads every tile.
 
 
 

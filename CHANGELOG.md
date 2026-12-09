@@ -1,5 +1,13 @@
 # Release notes
 
+## Beta 20261209-101030-093d0580 — published December 9, 2026
+
+Charts and Watch recover by themselves after a Schwab sign-in is renewed. If FastDOM started while Schwab was refusing the saved sign-in, Watch tiles and open charts showed "Schwab market-data authentication is unavailable" and stayed blank after you signed in again, until a restart or a manual Refresh. They now load again as soon as the sign-in is renewed. Charts and tiles that were already drawn are left as they are.
+
+Unsigned early-access Beta. Clean Windows-machine onboarding remains pending. This change was checked with automated tests; it has not yet been observed with a real expired Schwab sign-in on this build. Start in Simulation and check the displayed data source and freshness before use.
+
+Installer SHA-256: `e7e725ae320001ac87b598dd831c1266d2015c040a9e645e2a8ecaa7a8acc07f`
+
 ## Beta 20261207-163900-f683c9cc — published December 7, 2026
 
 Finviz Elite stays connected. A temporary Finviz timeout, rate limit, server error or network interruption no longer switches Finviz Elite off until you validate the token again: that one reading uses the fallback source, labelled as such, and the next reading returns to Elite. Elite is switched off only when Finviz refuses the token (an expired subscription or a replaced token), and the log file now records the reason. If an earlier build switched Elite off, press Validate once under Configuration > Services > FINVIZ ELITE after updating.
