@@ -1,5 +1,20 @@
 # Release notes
 
+## Beta 20261211-111221-7209dfd1 — published December 11, 2026
+
+Fixes for NinjaTrader futures trading and for a Windows reinstall.
+
+- Take 1 on NinjaTrader takes the farthest target, and a target that fills in pieces is no longer reported as a failed change.
+- Stop and target protection resizes correctly after adds, including the first trade of a session and a position on the other side of the previous one.
+- An order NinjaTrader refuses to change (for example above the account's contract limit) no longer stays locked: FastDOM shows NinjaTrader's reason and the order can be moved again.
+- Changing the futures contract month clears the other month's candles and reloads charts and Watch, so months are no longer mixed on one chart.
+- The chart position box labels a futures amount NOTIONAL (the contract value held) instead of COST.
+- After a Windows reinstall or a new Windows sign-in, saved keys that Windows can no longer read no longer lock the Schwab setup window or the Beta activation: FastDOM asks for them again. Finviz Elite says when its token has to be pasted again.
+
+Unsigned early-access Beta. Clean Windows-machine onboarding remains pending. These changes were checked with automated tests and on a NinjaTrader demo account; a contract-month change and a Windows reinstall have not yet been observed on this build. Start in Simulation and check the displayed data source and freshness before use.
+
+Installer SHA-256: `2ad7e6ff42525d71a61f436c2984c07fbe49324acbeb01486930627a8f783edc`
+
 ## Beta 20261209-101030-093d0580 — published December 9, 2026
 
 Charts and Watch recover by themselves after a Schwab sign-in is renewed. If FastDOM started while Schwab was refusing the saved sign-in, Watch tiles and open charts showed "Schwab market-data authentication is unavailable" and stayed blank after you signed in again, until a restart or a manual Refresh. They now load again as soon as the sign-in is renewed. Charts and tiles that were already drawn are left as they are.

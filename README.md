@@ -76,9 +76,16 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261209-101030-093d0580** — December 9, 2026.
+**Beta 20261211-111221-7209dfd1** — December 11, 2026.
 
-Charts and Watch recover by themselves after a Schwab sign-in is renewed. If FastDOM started while Schwab was refusing the saved sign-in, Watch tiles and open charts showed "Schwab market-data authentication is unavailable" and stayed blank after you signed in again, until a restart or a manual Refresh. They now load again as soon as the sign-in is renewed. Charts and tiles that were already drawn are left as they are.
+Fixes for NinjaTrader futures trading and for a Windows reinstall.
+
+- Take 1 on NinjaTrader takes the farthest target, and a target that fills in pieces is no longer reported as a failed change.
+- Stop and target protection resizes correctly after adds, including the first trade of a session and a position on the other side of the previous one.
+- An order NinjaTrader refuses to change (for example above the account's contract limit) no longer stays locked: FastDOM shows NinjaTrader's reason and the order can be moved again.
+- Changing the futures contract month clears the other month's candles and reloads charts and Watch, so months are no longer mixed on one chart.
+- The chart position box labels a futures amount NOTIONAL (the contract value held) instead of COST.
+- After a Windows reinstall or a new Windows sign-in, saved keys that Windows can no longer read no longer lock the Schwab setup window or the Beta activation: FastDOM asks for them again. Finviz Elite says when its token has to be pasted again.
 
 See the [changelog](CHANGELOG.md), [official download](https://fastdom.decoglobal.us/download), [SourceForge mirror](https://sourceforge.net/projects/fastdom/files/beta/), and [disclaimer](https://fastdom.decoglobal.us/disclaimer).
 

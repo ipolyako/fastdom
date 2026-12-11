@@ -332,7 +332,7 @@ Select Schwab Live and your intended account. Confirm positions and buying power
 
 
 
-The SQLite setup stores protected application profiles and tokens for the current Windows user. Copying protected token files to another Windows user or computer is not a supported substitute for signing in there. Never share client secrets, token stores, or screenshots with revealed fields.
+The SQLite setup stores protected application profiles and tokens for the current Windows user. Copying protected token files to another Windows user or computer is not a supported substitute for signing in there. After Windows is reinstalled, or the FastDOM folder is moved to another PC or Windows account, the saved keys, authorizations, and remembered sign-in can no longer be read. The setup window then says the keys were protected by a different Windows sign-in, shows empty fields, and marks each authorization red: enter both applications again from the Schwab Developer Portal, select Save application setup, and connect each one. In Schwab Live mode FastDOM treats such an unreadable authorization as a missing sign-in and shows the sign-in prompt at start, the same as on a new installation; an authorization that was waiting to be applied is discarded instead of stopping the start. Never share client secrets, token stores, or screenshots with revealed fields.
 
 
 
@@ -430,6 +430,12 @@ FastDOM connects to NinjaTrader through its bridge. NinjaTrader must be running 
 4. Review allowed accounts. "Allow ALL live accounts" broadens access; when it is off, the allowed list matters. A familiar default name is not proof that the selected account is simulated.
 
 5. Check symbol-to-instrument mappings in the NinjaTrader configuration. A root such as /MNQ must resolve to the contract you intend to trade. Review these mappings when contracts roll.
+
+   In NinjaTrader mode the DOM header shows the contract month the selected futures symbol routes to, for example NQ 12-26, and lists the coming months. Picking another month sends that symbol's orders and data to it from then on; the Activity log records the change. A month that is earlier than NinjaTrader's own front month is moved forward automatically when FastDOM connects; a month you picked yourself in this session is left alone.
+
+   A change of month is a change of instrument, although the symbol keeps its name. When the month changes, by your pick or by the automatic roll, FastDOM discards every candle it holds, takes no price into a chart until that chart has loaded again, and reloads the open charts and Watch tiles from the new month. A quote, print, book or history answer that NinjaTrader was still preparing for the previous month is not shown under the symbol. Chart drawings, support and resistance zones and trendline checks are rebuilt as after a change of data source.
+
+   Two months of one root trade at different prices; in December 2026, March NQ traded about 300 points above December. Before NinjaTrader's roll date it can return the earlier month's bars as the history of the later month, so a chart of the later month may show the earlier month's history followed by a step to the later month's live prices. That history is NinjaTrader's; FastDOM draws what it returns.
 
 6. Select the account or enable NINJA MD for market data only. Verify quote timestamps, depth levels, and actual prints.
 
@@ -558,7 +564,7 @@ A new upload does not itself prove that an already installed copy has updated. C
 
 ## Activation versus broker login
 
-Beta activation controls access to FastDOM features; it does not log you into Schwab, Alpaca, NinjaTrader, Codex, or Claude Code. An Active Beta can still have expired broker authorization. A successful broker login does not override an application access restriction. Follow the status shown by your build rather than assuming a fixed trial duration.
+Beta activation controls access to FastDOM features; it does not log you into Schwab, Alpaca, NinjaTrader, Codex, or Claude Code. The activation record is protected for the Windows sign-in that created it. If Windows can no longer read it (a migrated or reset Windows profile), FastDOM treats it as a new installation: it registers again and the activation service decides its access, exactly as after a fresh install. The Ask FastDOM help identity behaves the same way. An Active Beta can still have expired broker authorization. A successful broker login does not override an application access restriction. Follow the status shown by your build rather than assuming a fixed trial duration.
 
 
 
@@ -916,6 +922,8 @@ Stop BE (Move Stop to Breakeven) moves the working stop of the symbol to your av
 
 The chart Take 1 action reduces the current position by one unit through the shared order service and coordinates the associated take-profit/protection adjustment. The toolbar describes a one-contract market reduction and removal of the farthest one-contract target. Actual eligibility and order reconciliation depend on the current instrument and bracket state. Read the result if refused; do not assume a target disappeared or a fill occurred merely because the button was pressed.
 
+When several targets rest, Take 1 takes the target farthest from the current price. Stops do not affect the choice; they are considered only when no target rests. On NinjaTrader and Schwab, a target that fills while its price change is being confirmed is checked again and reported as filled once the broker shows it filled in full; a target that stays partly filled is reported as not confirmed.
+
 
 
 If any of these actions is uncertain, inspect Orders and your broker's interface before submitting another order. Repeated clicks can create additional requests while earlier ones are still resolving.
@@ -1240,7 +1248,7 @@ Resize the chart by dragging any window edge or corner. The minimum is 640 × 52
 
 ## Top toolbar
 
-The position box at the top right, just left of the clock, shows direction, quantity, average entry price, and **COST**. Cost is absolute quantity × average entry price × contract multiplier; it is entry cost, not margin or current market value. The box disappears when flat. The average-entry line remains on the plot and carries two pills: the live unrealized P/L, recomputed from the current price on every repaint, and the side, share count and average entry (for example `LONG +25 @ 477.53`).
+The position box at the top right, just left of the clock, shows direction, quantity, average entry price, and an amount: **COST** for a stock or option, **NOTIONAL** for a futures contract. Either way the amount is absolute quantity × average entry price × contract multiplier. For a stock or option that is the entry cost, not margin or current market value. For futures it is the value of the contracts held at the entry price (32 /NQ at 26,232.55 × $20 a point = $16,788,832), not money paid and not the margin the broker holds, which is far smaller. The box disappears when flat. The average-entry line remains on the plot and carries two pills: the live unrealized P/L, recomputed from the current price on every repaint, and the side, share count and average entry (for example `LONG +25 @ 477.53`).
 
 
 
@@ -2834,7 +2842,7 @@ Services includes universe and refresh settings for Movers. Available features d
 
 
 
-**Finviz Elite (Services tab).** Optional. If you subscribe to Finviz Elite, paste your token into **Elite token** and press **Validate**: it stores the token and checks it with Finviz in the same step. The **Saved token** line then shows the stored token as eight dots and its last four characters, with "validated · Finviz Elite ON" or "not validated · Finviz Elite OFF", so you can tell which token **Remove token** would delete. You find the token on finviz.com under your profile menu, **API and Exports**. FastDOM stores it with Windows protection for your Windows account (in user-data, not in a settings file), clears the box, and never shows it again or writes it to a log; it is sent only to Finviz. The test makes four small requests a second and a half apart, one for each way Finviz may want an export asked for, and lists what each returned: WORKS with the number of rows and the column titles, or the reason it did not. **Remove token** deletes it from this PC and the Screener goes back to Finviz's free pages. Once the test has succeeded, the Screener uses Elite the next time it is opened; see "With Finviz Elite" under the Screener.
+**Finviz Elite (Services tab).** Optional. A token saved before Windows was reinstalled, or before the FastDOM folder was moved to another PC or Windows account, cannot be read: the status line says so, FastDOM uses the free version, and pasting the token again followed by **Validate** replaces it. If you subscribe to Finviz Elite, paste your token into **Elite token** and press **Validate**: it stores the token and checks it with Finviz in the same step. The **Saved token** line then shows the stored token as eight dots and its last four characters, with "validated · Finviz Elite ON" or "not validated · Finviz Elite OFF", so you can tell which token **Remove token** would delete. You find the token on finviz.com under your profile menu, **API and Exports**. FastDOM stores it with Windows protection for your Windows account (in user-data, not in a settings file), clears the box, and never shows it again or writes it to a log; it is sent only to Finviz. The test makes four small requests a second and a half apart, one for each way Finviz may want an export asked for, and lists what each returned: WORKS with the number of rows and the column titles, or the reason it did not. **Remove token** deletes it from this PC and the Screener goes back to Finviz's free pages. Once the test has succeeded, the Screener uses Elite the next time it is opened; see "With Finviz Elite" under the Screener.
 
 ## Background tab
 
@@ -3394,7 +3402,7 @@ FastDOM must remain open with fresh, non-delayed data. No phone app or server is
 
 ### Protection recovery and footprint history (2026-12-04)
 
-After an entry fill, account snapshots can lag. FastDOM rechecks them and shows **PROTECTION UNVERIFIED** if it cannot establish that the add is reflected. A later changed account snapshot resumes reconciliation; quantities always come from broker-reported positions. If a summary already included a fill before its callback, the relationship may remain unverified even when the reported position has stops. Review native position and stop coverage in that case. On startup, enabled protection reconciliation checks native stop coverage and reports **PROTECTION INCOMPLETE** with the covered/required count. This startup check does not automatically replay an interrupted order submission.
+After an entry fill, account snapshots can lag. FastDOM rechecks them and shows **PROTECTION UNVERIFIED** if it cannot establish that the add is reflected. A later changed account snapshot resumes reconciliation; quantities always come from broker-reported positions. If a summary already included a fill before its callback, the relationship may remain unverified even when the reported position has stops. Review native position and stop coverage in that case. A symbol the account holds no position in counts as a position of zero, so the first entry of a session is checked like any other. An unverified check does not last: it ends when the next entry fills, or 30 seconds after the notice was first shown. From then on the reported position is used as it is, exits are sized for it, and leftover exits of a closed position are cancelled. When the size of a position changes while its exits rest, the new size is divided among them in proportion to their current sizes, which is the shape the take-profit template gave them, in whole shares or contracts; each stop follows its target. A broker can refuse an exit order for its own reasons. NinjaTrader accounts have a quantity limit per instrument ("Your maximum order quantity has been met ... Limit: 100"); a bracket leg that takes the total past it is rejected by NinjaTrader, FastDOM shows the rejection, and the position is left with exits for less than its size until the limit is raised in the NinjaTrader account or the position is smaller. When NinjaTrader refuses a change to a working order (for example a larger quantity past that limit), FastDOM shows NinjaTrader's reason and leaves the order as it is; the order can still be moved, resized or cancelled afterwards. On startup, enabled protection reconciliation checks native stop coverage and reports **PROTECTION INCOMPLETE** with the covered/required count. This startup check does not automatically replay an interrupted order submission.
 
 Footprint history now follows the selected market-data provider. Switching providers also refreshes Footprint, Market Pulse tape, Big Trades and Time & Sales. SQLite retains older aggregates whose provider was not recorded, but does not display those as another provider's data. Available provider-labelled native trades reconstruct missing closed minutes. Live classification uses the contemporaneous quote when available; reconstructed historical sides without recorded quotes are estimates, using provider aggressor and chronological price direction. Rebuilt candles include the accepted archive's price range and first/last trade times.
 
