@@ -1,5 +1,23 @@
 # Release notes
 
+## Beta 20261218-070328-62f86c8e — published December 18, 2026
+
+New in this build:
+
+- **Simulation practice account.** Simulation is now a practice account that needs no broker: orders fill against market prices, the account and its fills are kept from one session to the next, and Configuration > Brokers > Reset Simulation account starts it over. A new installation starts in Simulation on free Yahoo Finance prices, which are not continuous (the main price ladder's price changes about every twelve seconds, other symbols less often); Schwab, Alpaca or NinjaTrader data can be chosen instead. Market orders sent after the close wait for the next session. Options and futures are not available in Simulation.
+- **A data feed for each broker.** In Configuration > Brokers each broker has a data-feed box beside it, set to its own data unless you change it, so that, for example, orders can go to Alpaca while prices come from Schwab.
+- **Power Earnings Gap list (More > Movers > PEG).** Stocks whose first session after an earnings report opened at least 5% and closed at least 8% above the prior close, in the upper part of the day's range, on at least twice their usual volume. The list is brought up to date after each close, fills a PEG watchlist and drops a stock when its gap fills, after 60 sessions or after a newer report. Four alerts, each of which can be switched off, watch it during the session: red to green the day after the gap, a pullback to the 20-day EMA, a move above the pullback day's high, and a trade below the gap. The Power Earnings Gap quick scan looks for today's candidates.
+- **Stock futures through NinjaTrader.** Trade single-stock futures the way you trade /MNQ: the micro contract, X and the ticker (/XTSLA, 10 shares), the standard one, S and the ticker (/STSLA, 100 shares), and perpetual contracts such as TSLA-PERP. A plain /TSLA is refused, because it does not say which contract you mean. The dollar value and the months of every future come from NinjaTrader's contract details, so risk sizing, profit and loss and exposure use the right value per point.
+- **Charts.** Minute and second charts no longer draw a candle for a period with quotes but no trade, and NinjaTrader charts no longer add volume from price updates. Background loading of chart history keeps going after a failed pass.
+- **NinjaTrader bridge.** The bridge reads NinjaTrader's trade feed again, so each trade is counted once. Install it again from Configuration > Brokers > Install / repair NinjaTrader bridge, then compile it in NinjaTrader (NinjaScript Editor, F5) and restart NinjaTrader.
+- **Shortcuts and buttons.** Ctrl+Shift+X, which cancels every working order on the account, needs two quick presses; an existing installation is switched once, and the hotkey settings can set it back to one press. A button that runs the REVERSE MKT script sends outside regular hours what the built-in Reverse button sends, a limit 10 cents through the bid or the ask; with no quote it cancels nothing. Removed because they had no effect: Confirm first live order, and Set Stop here and Set Target here in the price ladder's menu.
+- **Help.** The help guide, which Ask FastDOM answers from, was checked against the application and corrected.
+- **Portfolios.** UPDATE RETURN appears for a saved portfolio only, and a purchase outside the regular session says when its orders can fill.
+
+Unsigned early-access Beta. Clean Windows-machine onboarding remains pending. Simulation fills are simulated, not a broker's paper account, and on Yahoo prices they come later than in a live market. Orders in stock futures have not yet been sent through FastDOM (their prices, months and values were checked live with NinjaTrader), and one broker's prices used for another broker's orders have been checked with automated tests only. The PEG rules describe one trader's past selections, not a tested trading edge; PEG and Portfolios are research, not personal investment advice. Start in Simulation and check the displayed data source and freshness before use.
+
+Installer SHA-256: `9aa4469dae823bc5bbfb876d8af16ed54ac6451ecbf53e916efeb0bcaf01a3cb`
+
 ## Beta 20261213-190623-611aec85 — published December 13, 2026
 
 New: More > Portfolios, for long-term investing.

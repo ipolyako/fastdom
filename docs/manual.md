@@ -16,7 +16,7 @@ FastDOM combines order entry, charting, market depth, tape, options context, arc
 
 5. Review order size, hot-button scripts, keyboard bindings, flatten offset, and protection templates before using any live order control. Button labels can be customized and are not a complete order specification.
 
-6. Use Simulation or a broker paper account to learn the controls. FastDOM Simulation is not proof of a live broker's fill behavior, market-data entitlements, or supported order combinations.
+6. Use Simulation or a broker paper account to learn the controls. Simulation is a practice account kept on this computer: it needs no broker and no login (see "Simulation: a practice account without a broker"). It is not proof of a live broker's fill behavior, market-data entitlements, or supported order combinations.
 
 7. Add optional AI (Codex or Claude Code), audio, SMTP alerts, and archives after the basic connection is working.
 
@@ -48,9 +48,29 @@ The selected broker mode and account own your orders, positions, buying power, a
 
 
 
+## Choosing the data feed for each broker
+
+Each broker uses its own market data unless you choose another feed for it. In Configuration > Brokers > ENABLED BROKERS the box beside each broker's tick box, under "Market data from", holds the choice:
+
+- **Simulation**: Yahoo Finance (the default; no account needed), Schwab, Alpaca, NinjaTrader, or made-up prices.
+
+- **Schwab**: Schwab's own data (the default), Alpaca, or NinjaTrader.
+
+- **Alpaca**: Alpaca's own data (the default), Schwab, or NinjaTrader.
+
+- **NinjaTrader** always uses its own data.
+
+The feed supplies quotes, the order book, time and sales and chart history. Orders, positions and balances always stay with the broker selected in the main window: choosing Alpaca data for Schwab does not send an order to Alpaca. What the chosen feed does not have (market movers, news, company details) still comes from the broker's own data connection where it has them. The feed's provider must be set up: Schwab data needs your Schwab login, Alpaca data the keys of your first Alpaca account, NinjaTrader data the NinjaTrader bridge.
+
+A change to the running broker's feed applies when you press Save, without a restart: the feed in use stays until the new one has connected, and if the new one cannot connect the choice goes back to what it was and the activity log says why. A change for another broker applies the next time you switch to it. The label beside the quote age in the main window names the feed in use: PRIMARY MD (the broker's own), SCHWAB MD, ALPACA MD, NINJA MD, YAHOO MD or MADE-UP PRICES.
+
+Yahoo Finance and made-up prices are offered for Simulation only. Neither has a real bid and ask, and an order that costs real money is never priced from them.
+
+Other data vendors, such as dxFeed, are not available as a feed.
+
 ## What NINJA MD changes
 
-The NINJA MD checkbox requests the effective NinjaTrader feed for live quotes, native trades, depth, Footprint, and Bookmap. It does not move your trading account to NinjaTrader. A Schwab account can remain the order destination while the display consumes Ninja data. Conversely, selecting a different broker changes the trading connection; it is not merely a display preference.
+NINJA MD is the NinjaTrader feed chosen for another broker (the box beside that broker in Configuration > Brokers > ENABLED BROKERS; it used to be a tick box). It supplies live quotes, native trades, depth, Footprint, and Bookmap from NinjaTrader. It does not move your trading account to NinjaTrader. A Schwab account can remain the order destination while the display consumes Ninja data. Conversely, selecting a different broker changes the trading connection; it is not merely a display preference.
 
 
 
@@ -73,6 +93,54 @@ Use provider labels, timestamps, quote age, and activity messages together. If a
 Select the desired enabled broker, allow account discovery to finish, then select the correct account. Confirm positions and buying power again. If switching away and back leaves the account selector empty, stop using execution controls, inspect the activity message, and use that broker's reconnect/setup flow. Existing orders remain a broker concern; a disconnected view is not a cancellation.
 
 
+
+# Setup | Simulation: a practice account without a broker
+
+Simulation is a practice account that FastDOM keeps on this computer. It needs no broker account, no keys and no login. No order placed in Simulation leaves FastDOM, and no money is involved.
+
+A new Beta installation starts in Simulation, and the Beta always lists it in the broker box at the top-left of the main window. In other editions tick "Simulation" in Configuration > Brokers > ENABLED BROKERS to list it. The top bar reads SIMULATION while it runs, and the account is named "Simulation practice account — not a brokerage account", number SIM001.
+
+## Where its prices come from
+
+Simulation fills orders from the data feed chosen in the box beside Simulation in Configuration > Brokers > ENABLED BROKERS.
+
+- **Yahoo Finance** (the default) needs no account. Its prices are not continuous. FastDOM sends Yahoo one request every three seconds, and Yahoo itself renews the price of a symbol asked for alone about every ten seconds, and the prices of symbols asked for together only about every five minutes. So the symbol in the main price ladder, the symbols on charts, and every symbol the Simulation account holds or has an order in that can fill now, are asked for alone. The main ladder's symbol does not wait for the others: it is asked for every six to nine seconds, and its price on screen changes about every twelve seconds. The charts and the account's symbols take turns in a third of the requests, nine seconds apart, so the more there are, the less often each is renewed (ten of them: each about every minute and a half; twenty: about every three minutes), and their orders, stops and targets included, fill that much later. The watch list's symbols take turns in the last third: ten of them are each renewed about every minute and a half, thirty about every four and a half minutes; with more they are asked for twenty at a time and show Yahoo's five-minute prices. Right after you put another symbol on the ladder, an order button that needs a price can say LIVE QUOTE UNAVAILABLE for a few seconds: press it again when the price shows. With many charts or positions, use Schwab, Alpaca or NinjaTrader data for Simulation. A symbol Yahoo does not know is asked for again after fifteen minutes. Yahoo gives the last price, the day's range and volume and chart history. It gives no bid and ask, no order book, no time and sales, no option chains and no futures. Its prices may be delayed. Charts reach back 7 days in 1-minute candles, about 59 days in 2- to 30-minute candles, about two years in hourly candles, and many years daily. Yahoo publishes no official service for programs and can change or refuse it at any time: when it does not answer, FastDOM asks less often (after 30 seconds, then one, two, four, eight and fifteen minutes) and the feed light turns red after three failures in a row. FastDOM is not affiliated with Yahoo.
+
+- **Schwab** uses your Schwab login: real-time quotes, the order book, time and sales, charts and option chains from Schwab, with orders filled in the Simulation account. Schwab itself offers no paper account through its trading interface, so this is the way to practise on Schwab's data without sending an order to Schwab.
+
+- **Alpaca** uses the keys of your first Alpaca account for the data.
+
+- **NinjaTrader** uses the NinjaTrader bridge.
+
+- **Made-up prices** move at random around fixed starting values. They are not market prices. Use them to learn the controls when no feed is available; orders then fill at any hour.
+
+## How orders fill
+
+- Market, limit, stop, stop-limit and bracket orders (an entry with a stop and a target) on stocks and ETFs, DAY or GTC.
+
+- An order fills in full at the quoted ask (buy) or bid (sell) when its price is reached. On the Yahoo feed, which has no bid and ask, the fill is one cent above (buy) or below (sell) the last price; under one dollar, one hundredth of a cent.
+
+- An order fills only from a price less than two minutes old. With an older price, for example on a closed market or when the feed has stopped, the order waits; the position is still valued at the last price known.
+
+- An order fills only during the session it is for: 09:30 to 16:00 New York time, Monday to Friday, or 04:00 to 20:00 for an extended-hours order. Outside it the order waits. These fill hours do not skip market holidays; on a holiday there is no recent price, so nothing fills. On made-up prices orders fill at any hour.
+
+- A DAY order still working at 20:00 New York time is cancelled at the end of the day it is for. A regular-session order placed after 16:00, on a weekend or on a market holiday is for the next trading day: it waits overnight and can fill from 09:30. An extended-hours order placed before 20:00 is for the same day. A GTC order stays until it fills or you cancel it; in Simulation it can also be an extended-hours order (TIF GTC with Ext ticked). Real brokers are sent extended-hours orders as Day only.
+
+- An order that waits is a working order, not a position: it is listed under Orders in the main window, not in ORDER HISTORY, which shows fills.
+
+- An order that would take the open positions beyond the buying power is rejected when it would fill.
+
+## What Simulation does not show
+
+Simulation results do not show what real orders would have done. There is no queue: a limit order fills as soon as the quote reaches its price, whatever size is quoted. There are no partial fills, no slippage beyond the quoted spread, no commissions or fees, no short-sale borrowing limits, no dividends and no stock splits (a position is not adjusted when a stock splits). Options, option spreads and futures are refused with a message; nothing is placed. It is not a broker's paper account: a broker's own rules, rejections and order types are not reproduced.
+
+## The account
+
+The account starts with 100,000 in cash and buying power of four times its equity (a US day-trading margin account). Set both in Configuration > Brokers > SIMULATION ACCOUNT: the starting balance (1,000 to 100,000,000) applies when the account is reset; buying power (1 to 10 times equity; 1 is a cash account) applies the next time Simulation starts.
+
+Positions, working orders and fills are kept in the file simulation-account.json in FastDOM's data folder and are there again the next time FastDOM starts. Stops and targets work only while FastDOM is running: nothing fills while it is closed. Finished orders are kept for a week and the most recent 20,000 fills. Today's realized profit starts again each New York trading day.
+
+"Reset Simulation account…" removes the positions and orders and starts the account again with the starting balance. It asks first and cannot be undone. Trades already recorded in Performance (broker "Simulation", account SIM001) stay there. No broker account is affected.
 
 # Onboarding | Schwab: register, create two keys, and connect
 
@@ -246,9 +314,7 @@ Automated regression covers second-key discovery, retry progress and status chan
 
 
 
-
-
-Select Schwab Live in the broker box at the top-left of the main window and confirm that an account is selected and positions and buying power load where provided by Schwab. Compare the selected account with the one you approved. This checks the trading connection. The broker box always names what FastDOM is running: a new installation starts on **Simulation** (a practice account with made-up prices), and connecting your Schwab applications does not switch it; you choose Schwab Live there yourself, and you can choose Simulation again to practise.
+Select Schwab Live in the broker box at the top-left of the main window and confirm that an account is selected and positions and buying power load where provided by Schwab. Compare the selected account with the one you approved. This checks the trading connection. The broker box always names what FastDOM is running: a new Beta installation starts on **Simulation** (a practice account; its prices come from Yahoo Finance unless you choose another feed), and connecting your Schwab applications does not switch it; you choose Schwab Live there yourself, and you can choose Simulation again to practise.
 
 
 
@@ -433,11 +499,25 @@ FastDOM connects to NinjaTrader through its bridge. NinjaTrader must be running 
 
    In NinjaTrader mode the DOM header shows the contract month the selected futures symbol routes to, for example NQ 12-26, and lists the coming months. Picking another month sends that symbol's orders and data to it from then on; the Activity log records the change. A month that is earlier than NinjaTrader's own front month is moved forward automatically when FastDOM connects; a month you picked yourself in this session is left alone.
 
+   The list holds the months NinjaTrader itself has for that symbol. If the installed add-on cannot list them, FastDOM shows its own calendar.
+
+   **Futures on single stocks** trade the same way as /MNQ. There are up to three contracts on one stock, and they differ only in size:
+
+   - **Micro**, X and the ticker, for example /XTSLA: 10 shares. A $1 move is $10.
+   - **Standard**, S and the ticker, for example /STSLA: 100 shares. A $1 move is $100.
+   - **Perpetual**, the ticker and -PERP without a slash, for example TSLA-PERP: one hundredth of a share. A $1 move is 1 cent, so 100 contracts are one share. It has no expiry, so no month is shown.
+
+   These are NinjaTrader's own names with a slash in front of the two that expire. Only these names work: /TSLA does not say which size is meant, so it shows no prices, sends no order, and FastDOM names the contracts to use instead. TSLA without the slash is the stock. The exchange fills short tickers with zeros, and the zeros are part of the name (/XMU00, /SAMD0). A five-letter ticker is cut to its first four letters: Alphabet (GOOGL) is /SGOOG and /XGOOG, Comcast (CMCSA) is /SCMCS. The perpetual keeps the whole ticker (GOOGL-PERP). When one of these opens, the Activity log says how many shares one contract is and names the other sizes. Risk Buy, Risk Sell, dollar amounts, profit and loss and exposure all count the contract at that size.
+
+   The micro and standard contracts expire every quarter and are settled in cash; no shares are delivered. Not every account may trade every contract: NinjaTrader or the prop firm sets a position limit for each, which can be zero, and a contract without prices on your connection shows no quotes. Many of these contracts trade only a few times a day, so look at the bid and ask before using a market order.
+
+   **Dollar value of a contract.** FastDOM knows the value of one point for the common futures and asks NinjaTrader for any other when you open or hold it. If nobody can supply it, Risk Buy, Risk Sell and dollar amounts send nothing and say so; an order for a number of contracts still works.
+
    A change of month is a change of instrument, although the symbol keeps its name. When the month changes, by your pick or by the automatic roll, FastDOM discards every candle it holds, takes no price into a chart until that chart has loaded again, and reloads the open charts and Watch tiles from the new month. A quote, print, book or history answer that NinjaTrader was still preparing for the previous month is not shown under the symbol. Chart drawings, support and resistance zones and trendline checks are rebuilt as after a change of data source.
 
    Two months of one root trade at different prices; in December 2026, March NQ traded about 300 points above December. Before NinjaTrader's roll date it can return the earlier month's bars as the history of the later month, so a chart of the later month may show the earlier month's history followed by a step to the later month's live prices. That history is NinjaTrader's; FastDOM draws what it returns.
 
-6. Select the account or enable NINJA MD for market data only. Verify quote timestamps, depth levels, and actual prints.
+6. Select the account, or for market data only choose the NinjaTrader feed (NINJA MD) in the box beside the broker you trade in Configuration > Brokers > ENABLED BROKERS. Verify quote timestamps, depth levels, and actual prints.
 
 
 
@@ -447,7 +527,8 @@ NinjaTrader acknowledges that it received an order before it accepts it, so Fast
 
 - **New orders** show SENT until NinjaTrader reports them working, filled or rejected. If the answer is lost or times out, the order shows UNKNOWN. FastDOM does not send it again; check the order in NinjaTrader.
 - **Changes to a working order** (price or quantity, including Reconciler resizes and dragging a stop) are reported as done only after NinjaTrader shows the new terms, within about four seconds. Otherwise the message says the replacement is not confirmed and no retry is sent.
-- **After an unconfirmed change**, FastDOM holds further changes to that one order, even after a restart, until NinjaTrader shows the intended terms or the order is finished. This prevents a duplicate change if the first one was only delayed. Other orders and new entries are not affected. To get past it, look at the order and any rejection in NinjaTrader and manage that order there.
+- **After an unconfirmed change**, FastDOM holds further changes to that one order, even after a restart, until NinjaTrader shows the intended terms, shows that it refused the change, or the order is finished. This prevents a duplicate change if the first one was only delayed. Other orders and new entries are not affected. To get past it, look at the order and any rejection in NinjaTrader and manage that order there.
+- **A change NinjaTrader refuses** (for example a quantity past the account's maximum order quantity) is reported at once: "NinjaTrader refused the change; the order is unchanged at quantity N", followed by NinjaTrader's reason. The order is not held: it can be moved, resized or cancelled again straight away.
 - **Cancellations** are confirmed against NinjaTrader's order state as well, including when NinjaTrader gives the order a new native ID.
 - **Buying while short**: a buy that fits inside the current short position in the same contract is sent as Buy to Cover. This is a classification of the order, not a guarantee that it only reduces the position, and it does not exempt the order from the account's limits.
 - **Rejection reasons**: with the current bridge, FastDOM shows the reason NinjaTrader gives for a rejected order. With an older bridge it says the native reason is unavailable; install the bridge again from Configuration > Brokers, recompile in NinjaTrader (NinjaScript Editor, F5) and restart NinjaTrader.
@@ -482,7 +563,7 @@ FastDOM's AI features use a command-line tool installed on the same Windows envi
 
 2. Select Codex or Claude Code.
 
-**Model.** Under the provider choice, **Model** sets the model every AI feature of that provider uses: Claude Code and Codex each keep their own choice. "The CLI's own default" uses whatever the CLI itself is set to. A window with its own model box (chart, Market Desk, Trading Partner, Trade Review) can choose another model for itself. The chart's box shows the model in use and nothing else: the model chosen here, until you pick another one in the chart. Pick the Configuration model again in the chart and the chart follows Configuration again. A chart remembers its own choice; the other windows start each time on the global model. Use this to move off a model whose usage limit you have reached.
+**Model.** Under the provider choice, **Model** sets the model every AI feature of that provider uses; Claude Code and Codex each keep their own choice. Local Ask FastDOM help is the exception: it always uses the CLI's own default. "The CLI's own default" uses whatever the CLI itself is set to. A window with its own model box (chart, Market Desk, Trading Partner, Trade Review) can choose another model for itself. The chart's box shows the model in use and nothing else: the model chosen here, until you pick another one in the chart. Pick the Configuration model again in the chart and the chart follows Configuration again. A chart remembers its own choice; the other windows start each time on the global model. Use this to move off a model whose usage limit you have reached.
 
 3. Use **Validate installation** to check that the selected tool is installed and signed in. It shows Ready or Not ready, the reason, and the tool's location. It sends no AI request.
 
@@ -490,7 +571,7 @@ FastDOM's AI features use a command-line tool installed on the same Windows envi
 
 
 
-Switching provider does not change what the features are allowed to do. Both run read-only, with no tools, and Manage still sends every protection change through the normal order checks. A model saved for one provider is not sent to the other: after switching, reopen AI windows or start the next Partner/Desk request to refresh their model controls. An in-flight request retains its original provider. Active Manage keeps its original provider, CLI path and model until you disengage and start it again.
+Switching provider does not change what the features are allowed to do. Both run read-only, and Manage still sends every protection change through the normal order checks. Most features give the model no tools. A few let it search the web and read public pages: Create with AI in Watchlists when the request is not a Finviz screen, Ask in Financials, Analyze shortlist in Movers, and the Options Trader while "Web research (Fed policy, current developments)" is ticked (it is ticked by default). A model saved for one provider is not sent to the other: after switching, reopen AI windows or start the next Partner/Desk request to refresh their model controls. An in-flight request retains its original provider. Active Manage keeps its original provider, CLI path and model until you disengage and start it again.
 
 
 
@@ -580,7 +661,7 @@ Never copy example configuration files over working personal settings. Never dis
 
 # Setup | Storage: SQLite, Derby, and the preview window
 
-Open Configuration > Storage > Choose database to inspect the archive provider. Beta uses SQLite only, with native Schwab authentication; no Derby server, Java, Python, or external token process is required. Developer also supports the legacy Derby server arrangement. Storage is not a broker account selector. Changing the database does not migrate existing records.
+Open Configuration > Storage > Choose database to inspect the archive provider. Beta uses SQLite only, with native Schwab authentication; no Derby server, Java, Python, or external token process is required. The Developer edition's window still lists "Derby · existing server": an older arrangement that FastDOM no longer uses, which needs a separately run Derby server. Keep **SQLite · local file** selected. Storage is not a broker account selector. Changing the database does not migrate existing records.
 
 
 
@@ -612,7 +693,7 @@ Close the application before deliberate maintenance of its database files. Do no
 
 # Workspace | Main window and daily orientation
 
-The top bar selects the trading broker, symbol, optional NINJA MD feed, and account. It also shows account buying power and opens Configuration, Chart, Orders, OPT, and More. The account positions area, DOM, order ticket, hot buttons, watchlist, and activity log serve different jobs.
+The top bar selects the trading broker, symbol, and account, and names the market-data feed in use beside the quote age (PRIMARY MD, NINJA MD, SCHWAB MD, ALPACA MD, YAHOO MD or MADE-UP PRICES; chosen beside each broker in Configuration > Brokers). It also shows account buying power and opens Configuration, Chart, Orders, OPT, and More. The account positions area, DOM, order ticket, hot buttons, watchlist, and activity log serve different jobs.
 
 
 
@@ -634,7 +715,8 @@ AVG COST shows two decimal places for stocks and options (four under a dollar). 
 
 ## Navigation
 
-Chart opens a separate chart. Orders displays working orders. OPT opens the options chain. More contains Watch, Watchlists, L2 Heat, BookMap, FootPrint, Time & Sales, News, Movers, Market, Scan, Quick scans, Quick scans group, Options Trader, Partner, Desk, Earnings, Financials, Portfolios, Performance, Margin, Pulse, Trade Copier, SpotGamma, Learn, Help, and About.
+Chart opens a separate chart. Orders displays working orders. OPT opens the options chain. More contains Account Details, Alerts, Watch, Watchlists, L2 Heat, BookMap, FootPrint, Time & Sales, News, Movers, Market, Scan, Quick scans, Quick scans group, Options Trader, Partner, Desk, Earnings, Financials, Portfolios, Performance, Margin, Pulse, Trade Copier, SpotGamma and Learn; below a line it holds Schwab setup guide, Report a problem, Help, and About. Account Details shows the selected account's balances, buying power and margin, today's P/L and its positions in one window, followed by every further field Schwab reports; Refresh reads them again.
+
 
 
 
@@ -722,6 +804,8 @@ The arrangement is saved with the Watch layout and with workspace snapshots. Lay
 
 Move the pointer over a tile's plot to see horizontal and vertical crosshair lines, with the hovered price on the right axis and time along the bottom. These labels describe the pointer location, not the current executable quote.
 
+The ⚒ button in a tile's header, or a right-click on its chart, opens the drawing tools: lines, shapes, arrows, a percentage measure, Fibonacci retracement and text notes (type the note, press **Place note**, then click the chart). **Undo last drawing** and **Clear drawings** end the same list; Escape cancels a tool and Ctrl+Shift+Z undoes the last drawing. A right-click on a tile never opens order actions. Drawings belong to the symbol, so one made on a tile also shows on that symbol's full chart, and the other way round. The dot beside the price is green above the previous close, red below it, and grey when unchanged or when the previous close is not known.
+
 
 
 If all tiles show authentication unavailable, troubleshoot the shared history/data connection first. If only one tile fails, check that symbol's format, provider coverage, and timeframe. Changing tile order does not change the main trading account.
@@ -754,7 +838,7 @@ Replay is a state of FastDOM itself. No second window opens: the main DOM and ev
 
 - **R** is amber.
 - The main window's title starts with **REPLAY - SIMULATED**, and each chart has a gold border and the same words in its title.
-- The trading mode reads **REPLAY — SIMULATED** and the account is a virtual one whose name starts with **PLAYBACK-**.
+- The trading mode reads **REPLAY — SIMULATED** and the account box reads **REPLAY — virtual account**; its account number starts with **PLAYBACK-**.
 - A small bar titled **REPLAY** is open over the DOM. It shows the replay's date and time and holds the play controls.
 
 ## The replay control
@@ -816,7 +900,7 @@ The DOM is the price ladder for the selected instrument. BID and ASK display quo
 
 ## Cancelling from the ladder
 
-Right-click a ladder row for the cancel commands. **Cancel Orders at this Price** cancels the orders shown on that row and no others, also on the best bid or ask row. **Cancel All Buy Orders** and **Cancel All Sell Orders** cancel that side's working orders for the symbol, stops included. During a broker switch the symbol box can already name the new symbol while the ladder still shows the previous one; a click on the ladder is refused with a message until the ladder has changed.
+Right-click a ladder row for order and cancel commands. **Buy Limit @** and **Sell Limit @** send what a left click on that row sends, so a row at least one tick through the market sends a stop, not a limit; **Buy Stop @**, **Sell Stop @**, **Buy Stop-Limit @** and **Sell Stop-Limit @** send what Shift+click and Ctrl+click send. **Cancel Orders at this Price** cancels the orders shown on that row and no others, also on the best bid or ask row. **Cancel All Buy Orders** and **Cancel All Sell Orders** cancel that side's working orders for the symbol, stops included. During a broker switch the symbol box can already name the new symbol while the ladder still shows the previous one; a click on the ladder is refused with a message until the ladder has changed.
 
 ## Navigation controls
 
@@ -827,6 +911,8 @@ The − and + controls change the number of displayed levels. Z− increases the
 ## Clicking the ladder
 
 Order-side clicks can submit immediately using the current account, symbol, size, and configured behavior. A working-order cancel control requests cancellation at that level. Read the order ticket and hot-button topics before trying these actions live. Hovering or seeing a level does not reserve a price.
+
+A left click in the BUY or SELL column sends an order at once, for the quantity in the Size box, at that row's price. In the BUY column it is a buy limit, or a buy stop (stop market) when the row is at least one tick above the ask; in the SELL column it is a sell limit, or a sell stop when the row is at least one tick below the bid. Shift+click sends a stop market and Ctrl+click a stop limit with trigger and limit both at the row's price. A limit on a stock is a Day order in regular hours, a Day extended-hours order from 7:00 to 9:30 and from 16:00 to 20:00 New York time on trading days, and at other times a GTC order for the next regular session; on futures it is a Day order. A stop is a Day order without extended hours. A click on a row where your order already sits in that column grabs the order for a drag and sends nothing. The right-click menu offers Buy and Sell Limit, Stop and Stop-Limit at the row's price; its Buy Limit and Sell Limit follow the left-click rule, so Buy Limit above the ask sends a buy stop. While **Lock** is ticked the ladder follows the last price and left clicks on it do nothing; the right-click menu still works.
 
 
 
@@ -878,6 +964,8 @@ The row of rounded **10% / 15% / 30% / 50% / 100%** buttons under the numeric pr
 
 Day and GTC govern order lifetime where supported; IOC/FOK or other choices are broker-specific. Ext requests extended-hours handling for supported limit orders. Alpaca needs its extended-hours flag and Schwab uses the corresponding session handling. Do not expect market orders or every stop/bracket combination to work outside regular hours.
 
+The ticket's TIF list is Day, GTC and IOC. **Ext** is used only by SUBMIT; ladder clicks, hot buttons and the Buy/Sell buttons under the ticket choose the session from the clock. With Ext ticked, a stock order must be Limit or Marketable limit with TIF Day, otherwise it is refused before sending ("Extended-hours orders must be Limit type" or "must use Day TIF"); Simulation also accepts GTC. This check does not apply to futures. With Ext unticked, SUBMIT sends a regular-session order even after hours. Ext starts ticked when FastDOM is opened outside 9:30 to 16:00 New York time or at a weekend, and it does not change by itself afterwards.
+
 
 
 Clear clears ticket inputs; it is not Cancel. SUBMIT and the adjacent Buy/Sell buttons are execution actions. Cancel Sym and Flatten have separate meanings described in their own topic.
@@ -892,13 +980,15 @@ These controls have different scopes and consequences. Read the configured hot-b
 
 ## Cancel
 
-Cancel Sym requests cancellation of working orders for the current symbol. Cancel All has broader scope according to the invoking control/account context. Cancel All is not part of the standard hot-button set: installations made before November 2, 2026 had it, and an untouched one is removed when a newer build loads the profile. A Cancel All button you relabelled, scripted or bound to a key is kept, and you can add one yourself from the hot-button templates. Cancellation does not close an existing position, and removing a protective stop can leave a position unprotected. A cancel request may race with a fill. Verify the final broker state.
+Cancel Sym requests cancellation of working orders for the current symbol and also switches off its virtual stop, if one is armed. Cancel All cancels the working orders of every symbol on the account and switches off all of the account's virtual stops. Cancel All is not part of the standard hot-button set: installations made before November 2, 2026 had it, and an untouched one is removed when a newer build loads the profile. A Cancel All button you relabelled, scripted or bound to a key is kept, and you can add one yourself from the hot-button templates. Cancellation does not close an existing position, and removing a protective stop can leave a position unprotected. A cancel request may race with a fill. Verify the final broker state.
 
 
 
 ## Flatten
 
 Flatten cancels relevant working orders and attempts to close the current symbol position. Do not assume it always sends a pure market order. The General configuration includes **Flatten limit offset (cents)**, and configured actions can use bid/ask-relative limits. Inspect the current policy and actual submitted order.
+
+The close is a market order in regular hours, and always for futures. For a stock outside regular hours it is a limit through the bid (to sell) or the ask (to buy) by **Flatten limit offset (cents)**, 2 cents unless you change it (0 to 100); with no bid or ask the last price is used. From 7:00 to 9:30 and from 16:00 to 20:00 New York time on a trading day (to 17:00 after an early close) it is a Day extended-hours order. Overnight, at weekends and on holidays it is a GTC limit queued for the next regular session at the price computed when you pressed Flatten. With no price at all, the working orders are already cancelled and the message says "Orders cancelled; no usable quote for limit flatten".
 
 
 
@@ -910,17 +1000,17 @@ For example, a sell limit below the current bid allows execution at that limit o
 
 A reverse action can close one side and establish the opposite side. It is not merely a protective exit. The needed order quantity can exceed the existing position because it must both close and reopen. Review the configured script, confirmation settings, account permissions, and resulting position.
 
-The built-in Reverse button cancels the symbol's working orders and then sends one order for twice the position. In regular hours, and for futures, that is a market order. For a stock outside regular hours it is a limit 10 cents through the quote, as for Flatten. Whether the order can be sent is checked first: with no quote outside regular hours the button says REVERSE NOT SENT and cancels nothing.
+The built-in Reverse button cancels the symbol's working orders and then sends one order for twice the position. In regular hours, and for futures, that is a market order. For a stock outside regular hours it is a limit 10 cents through the bid (to sell) or the ask (to buy), as the market buttons send it; the Flatten limit offset does not apply. Whether the order can be sent is checked first: with no quote outside regular hours the button says REVERSE NOT SENT and cancels nothing. A button made from the Reverse template, which runs the script `REVERSE MKT`, sends the same orders.
 
 ## Stop BE
 
-Stop BE (Move Stop to Breakeven) moves the working stop of the symbol to your average cost. With no stop order working, as after hours on a stock, it arms a virtual stop there instead. When the position is at a loss, break-even lies on the wrong side of the market and a stop there would trigger at once: the button then says STOP BE blocked and changes nothing.
+Stop BE (Move Stop to Breakeven) moves the working stop orders of the symbol to your average cost. With no stop order working it adds a stop there: on Schwab and Alpaca in regular hours, and on NinjaTrader, a GTC stop order for the whole position; after hours on a stock, and in Simulation, a virtual stop that FastDOM watches. On NinjaTrader, targets working on their own are first turned into target-and-stop pairs with the stop at break-even. When the position is at a loss, break-even lies on the wrong side of the market and a stop there would trigger at once. On Schwab in regular hours (where the quote must also be no more than five seconds old) and before arming a virtual stop, the button then says STOP BE blocked and changes nothing. A stop order placed or moved on Alpaca, NinjaTrader or Simulation, or a Schwab stop moved outside regular hours, is not checked this way, so look at the price before pressing Stop BE on a losing position.
 
 
 
 ## Take 1
 
-The chart Take 1 action reduces the current position by one unit through the shared order service and coordinates the associated take-profit/protection adjustment. The toolbar describes a one-contract market reduction and removal of the farthest one-contract target. Actual eligibility and order reconciliation depend on the current instrument and bracket state. Read the result if refused; do not assume a target disappeared or a fill occurred merely because the button was pressed.
+Take 1 (the chart button, or Ctrl+T) exits through the protection already working. When a target rests, it moves the farthest target to a limit five ticks through the bid (to sell) or the ask (to buy), so that target's whole quantity exits, not one share or contract. With no target resting, it sends one share or contract to close (a market order in regular hours and for futures, a limit 2 cents through the bid or ask for a stock outside regular hours) and then reduces the farthest stop by one. Read the result if refused; do not assume a target disappeared or a fill occurred merely because the button was pressed.
 
 When several targets rest, Take 1 takes the target farthest from the current price. Stops do not affect the choice; they are considered only when no target rests. On NinjaTrader and Schwab, a target that fills while its price change is being confirmed is checked again and reported as filled once the broker shows it filled in full; a target that stays partly filled is reported as not confirmed.
 
@@ -930,9 +1020,119 @@ If any of these actions is uncertain, inspect Orders and your broker's interface
 
 
 
+# Trading | Flatten, exits and DOM guards
+
+
+
+## Flatten execution and verification
+
+
+
+Flatten is built for speed. It sends cancels for the symbol's working orders and reads
+
+the live position at the same time, then closes the position at market (a marketable
+
+limit outside regular hours). Schwab waits up to five seconds for broker-confirmed
+
+cancellations because a cancellation acknowledgement can leave shares reserved by
+
+the old exits. It then refreshes the position before sizing the close when exits were
+
+present. Other brokers retain the acknowledgement-based fast path. A cancel the
+
+broker rejects outright or cannot confirm is shown as a FLATTEN WARNING
+
+before the close; the close is still sent. A few seconds after the close FastDOM
+
+sweeps the symbol's orders again and warns about anything still working ("after the
+
+close"). Check that warning at the broker; a surviving exit that fills later would
+
+open an opposite position.
+
+
+
+A submitted or accepted close is not a confirmed fill. A same-direction position
+
+still present at the post-close check is reported as FLATTEN INCOMPLETE; inspect the
+
+close order and position. FastDOM does not blindly submit a duplicate close.
+
+
+
+Because the close is sized from a position read taken while the cancels are in flight,
+
+an exit that fills in that instant can make the close over-sell and leave a small
+
+position on the opposite side. The post-close check always reports this ("FLATTEN
+
+OVER-CLOSED … you are now Short 3"). With **Configuration > General > Flatten:
+
+auto-close any opposite position it leaves behind** turned on, FastDOM also sends one
+
+market order (marketable limit outside regular hours) to close that residual and says
+
+so ("FLATTEN AUTO-CORRECT"). Correction requires broker confirmation that the original
+
+close is terminal and the other orders are cleared, followed by a fresh position read.
+
+If the close is still working, partially filled, replaced, or cannot be verified,
+
+FastDOM withholds correction and tells you to check the position and orders at the broker.
+
+It never sends more than one correction per Flatten; if
+
+no usable quote is available for an after-hours correction it tells you to close the
+
+residual manually. Reverse, Secure and Bracket keep their stricter rule and do not send new
+
+orders while a cancellation is unconfirmed.
+
+
+
+## Exits that would exceed the position
+
+
+
+On Schwab, a DOM or chart sell limit (buy limit on a short) that, together with the
+
+bracket exits already working, would exceed the position is not sent. The message
+
+starts with "Not sent" and explains why: Schwab cancels the resting bracket exits when
+
+exits exceed the position. Move an existing target instead, or reduce or cancel an
+
+exit first. Plain resting limits, market orders, hot buttons and Take 1 are not
+
+affected.
+
+On Schwab, a stop market order for the whole stock position, placed from the ladder, a chart, the order ticket or a hot button while plain limit targets rest, is linked to those targets: FastDOM cancels the targets and places each again together with the stop as a target-and-stop pair, plus a stop for the shares no target covers, and reports "Native protection linked to targets". Other orders for the symbol are refused until it finishes. If a step fails, the message starts with STOP NOT PLACED and says what was already done; cancelled targets are not put back automatically, so check the orders at Schwab. Any other stop that, with the exits already working, would cover more than the position is refused ("Schwab protection would over-cover").
+
+
+
+## Clicks right after a drag
+
+
+
+A left click on the DOM within half a second of releasing a drag never places an
+
+order; a toast says the click was ignored. Click again to place. This stops a double
+
+click or a bouncing mouse button from creating an order at the drop price.
+
+
+
+## Closing with virtual protection
+
+Virtual stops are monitored by FastDOM and are not broker-held stop orders. They do not survive a restart or crash. When virtual protection is active, an exit is pending, or a protection change is in progress, an update cannot automatically close FastDOM. Closing the main window warns you and defaults to keeping the app running. Check your positions and broker orders before explicitly choosing to close and lose virtual protection. Older running builds must be closed manually before updating; the publisher never force-kills them.
+
+
+
 # Trading | Risk Buy/Sell, staged stops, and Secure
 
 Risk Buy, Risk Buy STP, Risk Sell, Risk Sell STP, Secure Buy, and Secure Sell are entry/protection workflows backed by configured actions. They are not chart annotations. Their effective risk, offsets, stop types, and target template come from your configuration.
+
+On a chart these buttons run the standard hot buttons: **Risk Buy** and **Risk Sell** run the Risk Buy and Risk Sell hot buttons, which add the target ladder of the active Order Management template; **Risk Buy STP** and **Risk Sell STP** run **Risk Buy Simple** and **Risk Sell Simple**, which as installed place the risk-sized entry with its stop and no targets; **Secure Buy** and **Secure Sell** run the Secure Buy and Secure Sell hot buttons. Editing one of those hot buttons changes the chart button too.
 
 
 
@@ -940,9 +1140,11 @@ Risk Buy, Risk Buy STP, Risk Sell, Risk Sell STP, Secure Buy, and Secure Sell ar
 
 Risk-sized scripts require a valid positive risk budget, a valid stop and an executable-side quote. Missing or invalid inputs reject the action; they do not fall back to the selected share size. A zero-sized risk entry stops subsequent commands. Saved custom scripts are preserved on update: inspect the configured script and supply an explicit STOP when required.
 
-The standard Risk Buy, Risk Sell, Risk Buy Simple and Risk Sell Simple scripts read `RISK:$RISK`. `$RISK` is the amount in the Risk box, in the same way `$STOP` is the stop you supply. Sizing is risk divided by the distance between entry and stop: with $1,000 in the Risk box, an entry at 62.60 and a stop at 62.35, the requested size is 4,000 shares, subject to configured order-risk limits and broker acceptance. Available funds alone do not cap Risk Buy/Sell sizing; broker buying power and instrument-specific requirements remain authoritative. If the Risk box is empty, a `RISK:$RISK` script sends nothing and asks for an amount. Custom buttons may use `RISK:$RISK` too; a literal amount such as `RISK:$300` in a custom button is used exactly as written. Installations made before this change showed `RISK:$300` in the standard buttons although the Risk box decided the amount; an untouched `$300` is rewritten to `$RISK` on update.
+The stop and targets are sent only once the broker shows the entry filled. FastDOM waits up to 5 seconds for a new position in regular hours, 6 seconds for an add to a position and 2 seconds for a new stock position outside regular hours. If the fill is not confirmed in time, no stop or target is placed and the message says so ("NO protective exits were placed"); the entry limit may still be working and can fill later without protection, so check it and protect the position yourself. When only part of a new entry has filled after 5 seconds, the stop and targets cover the part that filled. A Risk entry placed from the chart's right-click menu is also watched by the chart, as described below.
 
-Outside regular trading hours a script's market entry (`MKT`) on a stock is sent as a limit 10 cents through the bid for sells or the ask for buys, because extended sessions accept limit orders only. Without a bid/ask quote nothing is sent. Futures and regular hours are unchanged.
+The standard Risk Buy, Risk Sell, Risk Buy Simple and Risk Sell Simple scripts read `RISK:$RISK`. `$RISK` is the amount in the Risk box, in the same way `$STOP` is the stop you supply. Sizing is risk divided by the distance between entry and stop: with $1,000 in the Risk box, an entry at 62.60 and a stop at 62.35, the requested size is 4,000 shares, subject to configured order-risk limits and broker acceptance. Available funds alone do not cap Risk Buy/Sell sizing; broker buying power and instrument-specific requirements remain authoritative. If the Risk box is empty, a `RISK:$RISK` script sends nothing and asks for an amount. Custom buttons may use `RISK:$RISK` too; a literal amount such as `RISK:$300` in a custom button is used exactly as written, except on a button labelled Risk Buy, Risk Sell, Risk Buy Simple or Risk Sell Simple (a Clone keeps the label until you change it): there the Risk box amount replaces it whenever the box holds one. Installations made before this change showed `RISK:$300` in the standard buttons although the Risk box decided the amount; an untouched `$300` is rewritten to `$RISK` on update.
+
+Outside regular trading hours a script's market entry (`MKT`) on a stock is sent as a limit through the bid for sells or the ask for buys, because extended sessions accept limit orders only. It goes 10 cents through, or about 0.03% of the price when that is more: 11 cents at $350, 15 cents at $500. Without a bid/ask quote nothing is sent. Futures and regular hours are unchanged.
 
 The built-in market buttons follow the same rule: Buy Mkt, Sell Mkt and the percentage buttons (Buy/Cover %, Sell/Short %, Cover %, Sell %) send that 10-cent limit on a stock outside regular hours. In the pre-market and after-hours sessions it is a Day extended-hours limit; overnight and at weekends it is queued as a GTC limit for the next regular session at the price computed when you clicked.
 
@@ -1026,6 +1228,14 @@ In Configuration > Order Management, choosing a template in the dropdown opens i
 
 
 
+## Protection after fills, at startup and after a reduction
+
+After an entry fill, account snapshots can lag. FastDOM rechecks them and shows **PROTECTION UNVERIFIED** if it cannot establish that the add is reflected. A later changed account snapshot resumes reconciliation; quantities always come from broker-reported positions. If a summary already included a fill before its callback, the relationship may remain unverified even when the reported position has stops. Review native position and stop coverage in that case. A symbol the account holds no position in counts as a position of zero, so the first entry of a session is checked like any other. An unverified check does not last: it ends when the next entry fills, or 30 seconds after the notice was first shown. From then on the reported position is used as it is, exits are sized for it, and leftover exits of a closed position are cancelled. When the size of a position changes while its exits rest, the new size is divided among them in proportion to their current sizes, which is the shape the take-profit template gave them, in whole shares or contracts; each stop follows its target. A broker can refuse an exit order for its own reasons. NinjaTrader accounts have a quantity limit per instrument ("Your maximum order quantity has been met ... Limit: 100"); a bracket leg that takes the total past it is rejected by NinjaTrader, FastDOM shows the rejection, and the position is left with exits for less than its size until the limit is raised in the NinjaTrader account or the position is smaller. When NinjaTrader refuses a change to a working order (for example a larger quantity past that limit), FastDOM shows NinjaTrader's reason and leaves the order as it is; the order can still be moved, resized or cancelled afterwards. On startup, enabled protection reconciliation checks native stop coverage and reports **PROTECTION INCOMPLETE** with the covered/required count. This startup check does not automatically replay an interrupted order submission.
+
+If Schwab working exits exceed a newly reported position after a reduction, recovery trims the farthest protective groups first and rechecks before resizing a remaining group. This keeps intermediate replacement quantities within the broker position. Where Schwab rejects an atomic quantity replacement, the existing cancel-and-rebuild operation still has a temporary protection gap; the app verifies cancellation and fresh residual exposure before replacement.
+
+
+
 # Trading | Hot buttons, scripts, and keyboard shortcuts
 
 
@@ -1034,7 +1244,7 @@ In Configuration > Order Management, choosing a template in the dropdown opens i
 
 
 
-Open the hot-buttons gear to edit visible actions. Each button has a label, appearance, and execution definition. Templates cover market and limit orders, dollar sizing, scale-outs, cancellation, risk entries, brackets, dialogs, and position management. Add/Delete and Up/Down change the layout; Apply inserts a selected script template. Save commits changes; Cancel discards the dialog edits.
+Open the hot-buttons gear to edit visible actions. Each button has a label, appearance, and execution definition. Templates cover market and limit orders, dollar sizing, scale-outs, cancellation, risk entries, brackets, dialogs, and position management. Add/Delete and Up/Down change the layout; **Insert** replaces the script with the template chosen under **Insert template**. Save commits changes; Cancel discards the dialog edits.
 
 
 
@@ -1060,7 +1270,7 @@ Changing a default button's behavior or quantity creates an editable identity so
 
 In the hot-button editor (Trading Controls), Configure with AI… opens a box where you describe a change in words, for example "add a button that takes 15% profit", "make Flatten red", or "move Sell 25% above Sell 10%". Press Apply or Enter. The selected AI provider proposes the changes, FastDOM checks each one and applies it to the list in the window, and the rows it added or changed are marked with a dot in the AI column. Below the box you see what was done and anything that was refused, with the reason.
 
-Nothing takes effect until you press Save; Cancel discards all of it, the same as for edits made by hand. The AI can add two kinds of button: a percentage sell or cover of the open position at market (the one-way kind: Sell % acts only on a long position, Cover % only on a short), and any built-in template, unchanged. It can also rename, recolour, move, turn on or off, or remove buttons. It cannot write its own scripts, so a request that needs a new script is answered with an explanation instead of a button; use a template or type the script yourself. A request to take a percentage of profit adds both a Sell and a Cover button unless you name one side.
+Nothing takes effect until you press Save; Cancel discards all of it, the same as for edits made by hand. The AI can add two kinds of button: a percentage button that trades part of the open position at market, and any built-in template, unchanged. A percentage button can be one-way (Sell % acts only on a long position, Cover % only on a short) or two-way (Buy/Cover % adds to a long or covers a short, Sell/Short % sells a long or adds to a short), and the AI can turn an existing percentage button into a two-way one. It can also rename, recolour, move, turn on or off, or remove buttons. It cannot write its own scripts, so a request that needs a new script is answered with an explanation instead of a button; use a template or type the script yourself. A request to take a percentage of profit adds both a Sell and a Cover button unless you name one side.
 
 The AI sets a shortcut only when you ask for one, and a shortcut already used by another button or a keyboard-only action is refused. It edits this list only: it cannot press a button, place an order, or change brokers, accounts or risk limits. It uses your own Codex or Claude Code sign-in (Configuration > General > AI PROVIDER); each request is one AI request. Read every marked row before saving, and try a new button in Simulation first.
 
@@ -1078,11 +1288,13 @@ These examples explain the notation, not recommended live orders. Use the templa
 
 Use Keyboard-only shortcuts from the hot-button editor or the hotkey settings dialog. Add a binding, choose the action, capture a key gesture with the capture button, set its enabled and double-press options, then Save. Escape cancels key capture. Reset Defaults replaces your custom bindings; review before saving.
 
-The built-in binding **Emergency: Flatten+Cancel** (Ctrl+Shift+E, pressed twice within half a second) does for the keyboard what Flatten does: it cancels the working orders of the symbol in the DOM (from a chart: of that chart's symbol), then closes the position. A built-in binding you delete stays deleted. Combinations with Alt can be assigned. Holding a shortcut key down runs its button or action once, not again and again. Two groups of built-in bindings have no effect: Share Size Preset 1 to 3 (Ctrl+1, Ctrl+2, Ctrl+3) and Increase or Decrease Order Price (Ctrl+Up, Ctrl+Down).
+The built-in binding **Emergency: Flatten+Cancel** (Ctrl+Shift+E, pressed twice within half a second) does for the keyboard what Flatten does: it cancels the working orders of the symbol in the DOM (from a chart: of that chart's symbol), then closes the position. A built-in binding you delete stays deleted. Combinations with Alt can be assigned. Holding a shortcut key down runs its button or action once, not again and again. **Share Size Preset 1** to **3** (Ctrl+1, Ctrl+2, Ctrl+3) set Size to 100, 200 or 500; in a chart they set that chart's quantity. **Increase Order Price** and **Decrease Order Price** (Ctrl+Up, Ctrl+Down) move the order ticket's limit price one tick, or its stop price when Type is stop market; with no price in the ticket the status line asks for one. In a chart they move the staged price, but not while a resting Risk entry uses it. These keys change only a quantity or a price and never send an order.
 
 
 
-FastDOM has focus and typing protections, but do not rely on remembered factory shortcuts after customizing them. Read the actual assigned gesture. Double-press requirements and confirmation settings are action-specific. A keyboard binding can target a chart-context action; focus the intended chart and verify its symbol/account before pressing it.
+FastDOM has focus and typing protections, but do not rely on remembered factory shortcuts after customizing them. Read the actual assigned gesture. Only a keyboard-only shortcut can require a double press; a hot-button shortcut acts on one press, and no shortcut asks for confirmation. A keyboard binding can target a chart-context action; focus the intended chart and verify its symbol/account before pressing it.
+
+A new installation gives these hot buttons a shortcut: Shift+B **Buy MKT**, Ctrl+S **Sell MKT**, Ctrl+F **Flatten**, Ctrl+R **Reverse**, Ctrl+X **Sell/Short 10%** and Shift+R **Risk Buy**. Its keyboard-only shortcuts are Ctrl+Shift+X twice (cancel every working order on the account, stops included), Ctrl+Shift+E twice (**Emergency: Flatten+Cancel**), Ctrl+T (**Take 1**), Ctrl+1 to Ctrl+3, and Ctrl+Up and Ctrl+Down. Ctrl+Shift+X acted on one press until 17 December 2026: an installation from before then is switched to two presses once, and clearing its double-press option in the hotkey settings dialog goes back to one press.
 
 
 
@@ -1122,10 +1334,12 @@ HALF, POS and PCT are sized from the open position. With no open position they f
 
 Type, one of:
 
-- `MKT`: market order. This is also used when no type is written. Outside regular hours a market order on a stock is sent as a limit 10 cents through the bid or ask, because extended sessions do not fill market orders.
+- `MKT`: market order. This is also used when no type is written. Outside regular hours a market order on a stock is sent as a limit through the bid or ask, because extended sessions do not fill market orders: 10 cents through, or about 0.03% of the price when that is more.
 - `LMT` followed by a price: limit order.
 
 Price, one of: `ASK`, `BID`, `LAST`, `MID`, each optionally with an offset such as `ASK+0.05` or `BID-0.10`; a plain number such as `550.25`; or a value asked for with DIALOG, written `$STOP`.
+
+On a stock, a limit priced through the market (above the ask for a buy, below the bid for a sell) is sent at least about 0.03% of the price through it: `ASK+0.05` on a $400 stock goes out at the ask plus 12 cents, and the standard Risk Buy's `ASK+0.10` at the ask plus 15 cents on a $500 stock. A limit at the bid or ask, or away from the market, is sent as written, and futures prices are never changed.
 
 `STOP` followed by a price, at the end of the line, is the protective stop price for this entry. It is required with RISK sizing, where it sets the share count. It must be below the entry for a BUY and above it for a SELL, otherwise nothing is sent. STOP on a BUY or SELL line does not by itself place a stop order; the BRACKET line does that.
 
@@ -1141,17 +1355,19 @@ Examples:
 
 ## CANCEL, FLAT and REVERSE
 
-- `CANCEL ALL`: cancel every working order for this symbol on this account.
-- `CANCEL BUY`: cancel only the buy orders for this symbol.
-- `CANCEL SELL`: cancel only the sell orders for this symbol.
+- `CANCEL ALL`: cancel every working order for this symbol on this account, and switch off a virtual stop armed for it.
+- `CANCEL BUY`: cancel only the buy orders for this symbol, and a virtual stop that would buy (protecting a short).
+- `CANCEL SELL`: cancel only the sell orders for this symbol, and a virtual stop that would sell (protecting a long).
 - `FLAT MKT` (or `FLATTEN`): cancel the symbol's working orders and close the position.
-- `REVERSE MKT`: cancel the symbol's working orders, then send a market order for twice the position so it ends the same size on the other side. With no position nothing is sent.
+- `REVERSE MKT`: cancel the symbol's working orders, then send a market order for twice the position so it ends the same size on the other side. With no position nothing is sent. On a stock outside regular hours it sends what the built-in Reverse button sends: a limit 10 cents through the bid (to sell) or the ask (to buy). That is checked before anything is cancelled: with no quote it says REVERSE NOT SENT and cancels nothing. A button made from the Reverse template runs this script.
 
 ## BRACKET: a stop and targets
 
 Form: `BRACKET STOP price T1 price size T2 price size` with as many targets as you want (T1, T2, T3 and so on). STOP is required; targets are optional.
 
 BRACKET protects the entry on the line above it, or the open position when there is no entry line. It places the stop and the profit targets on the opposite side of the entry, and it first removes the exit orders that were already working for that symbol, so pressing an entry button again resizes the protection to the whole position. With no entry and no position nothing is placed.
+
+In regular hours, and always for futures, each target is sent together with a stop for the same quantity as one target-and-stop pair; shares or contracts that no target takes get no stop, so let the last target take the rest (`REM:100`). With no targets, one stop order covers the whole position. On a stock these orders are Day orders that end with the regular session; on futures they are GTC. On a stock outside regular hours the stop is a virtual stop that works only while FastDOM is running, and the targets are plain limit orders; the message says AFTER-HOURS PROTECTED. A target already at or through the market is placed one tick beyond it. SECURE places its stop and targets the same way. If some pairs are refused, the message says PROTECTION INCOMPLETE with how many were accepted.
 
 Prices in a BRACKET line can also use:
 
@@ -1200,7 +1416,7 @@ Take 15% off a long position at the bid: `SELL PCT:15 LMT BID`. Take 15% off a s
 
 ## Messages and limits
 
-FastDOM does not check a script when you save it; mistakes show up when the button is pressed, as a message on the status line and no order. Common ones: "Unknown command", "Unknown price reference" (a misspelled ASK, BID, LAST, MID or ENTRY), "Expected price expression" (LMT or STOP with nothing after it), "RISK ORDER NOT PLACED" (no stop on the line, an empty Risk box, or a stop too close or too far for the amount), "BUY stop must be below entry", and "BRACKET: STOP price required". A risk-sized entry is also reduced to what available funds can carry, with a message saying so.
+FastDOM does not check a script when you save it; mistakes show up when the button is pressed, as a message on the status line and no order. Common ones: "Unknown command", "Unknown price reference" (a misspelled ASK, BID, LAST, MID or ENTRY), "Expected price expression" (LMT or STOP with nothing after it), "RISK ORDER NOT PLACED" (no stop on the line, an empty Risk box, or a stop too close or too far for the amount), "BUY stop must be below entry", and "BRACKET: STOP price required". A risk-sized entry is not reduced to fit available funds; the broker checks buying power and can refuse it.
 
 A script with several lines is several separate orders, not one all-or-nothing order. Every order still passes the normal risk checks. Try any new or changed script in Simulation, with and without an open position, before using it live.
 
@@ -1212,7 +1428,7 @@ Orders lists working orders and supports individual cancellation plus Cancel All
 
 ## Risk controls
 
-Execution goes through shared validation/risk paths. Depending on configuration, gates cover account permission, symbol restrictions, quantity/notional limits, quote freshness, spread, short selling, extended hours, daily loss, rate limits, and confirmation thresholds. A permitted order is not a guarantee of a safe position or an acceptable fill.
+Execution goes through shared validation/risk paths. Depending on configuration, gates cover account permission, symbol restrictions, quantity/notional limits, quote freshness, spread, short selling, extended hours, rate limits, and confirmation thresholds. A confirmation threshold set in the risk profile file does not ask you anything: an order it applies to is refused with a message that it requires confirmation. Orders FastDOM places for you, such as protection and the trade copier's copies, are not held by it. There is no working daily loss limit: FastDOM does not stop orders after a losing day. A permitted order is not a guarantee of a safe position or an acceptable fill.
 
 
 
@@ -1236,6 +1452,78 @@ When reporting a failure, provide the time, edition/build, broker mode, action l
 
 
 
+# Trading | Replacement and execution messages
+
+
+
+## Verify executions separately from working protection
+
+
+
+Take 1 with a resting target moves the farthest target tranche to a marketable
+
+limit; it does not necessarily exit one share. If that target fills during the
+
+change, FastDOM verifies the broker's execution and reports the actual filled
+
+quantity and average price. A partial fill or uncertain replacement requires
+
+checking the remaining orders at the broker. A confirmed target fill does not
+
+certify protection for the rest of the position.
+
+
+
+A cancellation rejected because the old order was replaced is not a rejection
+
+of the trade. FastDOM must verify the replacement before declaring cancellation
+
+complete. If the replacement identity is unavailable, the cancellation/flatten
+
+workflow stays unresolved rather than sending another close. This reconciliation
+
+hold is local to the running session; restarting is not proof that the broker
+
+orders have been resolved. Verify orders and positions directly with the broker.
+
+
+
+Long option descriptions in Account Positions wrap within the symbol column.
+
+Hovering the description shows the complete broker symbol.
+
+
+
+# Trading | Bracket placement sound
+
+
+
+## One cue per placement
+
+
+
+Regular accepted buys and sells play their placement cue from every entry surface, including DOM and chart clicks, when Order sounds is enabled. The cue confirms acceptance, not a fill.
+
+
+
+Placing a bracket or Secure ladder plays the placement cue once, on its first
+
+accepted order, regardless of the number of profit targets. A combined entry and
+
+bracket action shares that cue. Separate placement actions still sound separately.
+
+Every execution plays its own chime once per order: a rising triple for a buy fill
+
+(including covers and buy stops) and a falling triple for a sell fill (including
+
+sell stops). Rejection sounds are unchanged. The placement cue
+
+does not mean that every protection leg was accepted; check the status and Orders
+
+for incomplete protection.
+
+
+
 # Charts | Chart toolbar, history, timeframes, and navigation
 
 Open Chart from the main window. The chart has its own symbol, link state, timeframe/history selection, drawing state, indicator selections, and execution controls. Confirm its account context before using the order row.
@@ -1254,6 +1542,8 @@ The position box at the top right, just left of the clock, shows direction, quan
 
 The symbol box changes the instrument. Star adds it to the main watchlist. Chain-link follows the DOM symbol. The timeframe/range selector controls candle aggregation and requested history. Refresh reloads data. Z− shows more candles; Z+ shows fewer, larger candles; reset returns to the default latest view.
 
+A candle needs a trade. A minute in which nobody traded has no candle, so a contract or stock that hardly trades shows only a few, far apart, and its last price can be hours old while the bid and ask have moved on. Read the bid and ask in the DOM before you order such a contract. Volume on the newest candle counts each trade once.
+
 
 
 For minute/hour charts, the selected history span bounds the displayed candles, including cached history and live updates. A 5m · 3D selection means five-minute candles over three calendar days, not a fixed quota of 864 candles. Weekends and closed sessions reduce the count. The current NinjaTrader bridge requests that selected calendar span without adding older sessions; update the bridge, compile it in NinjaTrader and restart NinjaTrader to activate this behavior. Provider delays and missing history can still affect loading.
@@ -1268,6 +1558,10 @@ Indicators opens the indicator list. A gear beside an indicator edits its suppor
 
 
 
+Chart resizing preserves the familiar wide layout: risk buttons sit beside the OHLC/volume text, and Manage/Squawk/drawing controls stay on the right. In narrower windows, controls wrap and the risk buttons move to a separate row to avoid overlap.
+
+
+
 ## Reading the plot
 
 The top quote/candle header describes the selected or current candle. The legend identifies enabled overlays. Candles show open, high, low, and close; volume occupies its own area. Auxiliary indicators can add panels beneath price. A timeframe such as **1m · 5D** loads five days of one-minute candles, but opens on the latest 120 candles so the bars remain readable. The status line shows how many candles are visible and how many are loaded. Use Z-/Z+ to change candle density and the Older history/Latest slider to move through the loaded range. A chart scrolled into history can show old bars while the live quote continues elsewhere.
@@ -1276,11 +1570,19 @@ The top quote/candle header describes the selected or current candle. The legend
 
 The chart's time axis, provider timestamps, and session-specific calculations are not all interchangeable clocks. Opening-range/session features follow their documented exchange-session conventions. Check the timeframe before interpreting a completed-bar signal: one bar on a 1-minute chart is not one bar on a 1-hour chart.
 
-## Weekly chart timeframes
+## Configure chart timeframes
+
+Choose **Manage** at the bottom of the chart's timeframe list to open Chart Timeframes. For each row set **Each candle represents** and **Load history for**. History controls how much data is available through the chart's Older history/Latest slider; it does not change the initial 120-candle view. The preview becomes the chart dropdown label; select a row to enter an optional custom name. **+ Add** inserts a row below the selected one, starting from that row's settings; a row left without a name is named from its settings when you save, such as **1W · 20Y**. **Remove**, **↑ Move Up** and **↓ Move Down** edit the list before **Save**. FastDOM chooses source candles and aggregation automatically.
 
 
 
-Chart Timeframes accepts weekly as a Bar Type. Weekly and daily bars need Period Type month or year, with a period Schwab serves (months 1, 2, 3 or 6; years 1, 2, 3, 5, 10, 15 or 20), and weekly uses Bar Size 1; year 20 gives the longest weekly chart. Each week is labelled by its Monday. Add Row inserts below the selected row under the name New timeframe; if you leave that name, Save replaces it with one built from the settings, such as 1W · 20Y. During the day the current week's bar updates its close from live prices, but that day's high and low from before the chart was opened are filled in only when the chart next reloads.
+Candle units include Seconds, Minutes, Hours, Days and Weeks. Daily and weekly candles use an interval of one. Intraday history accepts Days or Weeks (seven requested days per week); daily and weekly history accepts 1, 2, 3 or 6 months, or 1, 2, 3, 5, 10, 15 or 20 years. Available history depends on the provider. Seconds require NinjaTrader history and its bridge limits requests to the latest three hours; Schwab and Alpaca do not supply second-candle history. The editor shows this limit and any unsupported combinations before saving. Existing presets retain their source request settings unless their interval or history is changed.
+
+
+
+## Weekly candles
+
+Each week is labelled by its Monday; 20 years of history gives the longest weekly chart. During the day the current week's bar updates its close from live prices, but that day's high and low from before the chart was opened are filled in only when the chart next reloads.
 
 
 
@@ -1326,7 +1628,7 @@ Select a tool, then place its required anchor(s) on the plot. Undo last drawing 
 
 ## Chart price actions
 
-Right-click at the desired price to inspect the actual menu. Depending on position/context, actions include risk-sized limit entries, partial position limit exits, a full-position stop loss, and Set price alert. Menu labels include the selected price and sometimes quantity. Recheck these before choosing: the clicked chart coordinate can be far from the live market when zoomed or scrolled.
+Right-click at the desired price to inspect the actual menu. Depending on position/context, actions include risk-sized limit entries, partial position limit exits (Sell position limit at 15%, 25%, 50% or 100% of a long position), a full-position stop loss, and Set price alert. The menu also offers a plain entry at the clicked price for the chart's Qty as a Day order: Buy limit when the price is below the market, Buy stop limit when it is above (refused if the market is already through it). On a working order it adds Cancel, and on a stop Convert to trailing stop. Menu labels include the selected price and sometimes quantity. Recheck these before choosing: the clicked chart coordinate can be far from the live market when zoomed or scrolled.
 
 
 
@@ -1337,6 +1639,8 @@ Double-click is used by the staged-stop workflow. Staging a stop feeds Risk/Secu
 ## Price alerts
 
 Choose Set price alert at the selected price. Select Above or Below and choose app sound, email, or both as supported. Create Alert records the trigger. App sound needs FastDOM running and audio available; email needs verified, enabled email preferences in Beta or configured SMTP settings in Developer. An alert is a notification and does not enter or exit a trade.
+
+An armed alert shows on charts of that symbol as a dashed yellow line labelled ALERT with its price and ▲ or ▼; click the ✕ at the end of the label to cancel it. The alert fires once, when price crosses the level in the chosen direction, and is then removed. Alerts that have not fired are kept when FastDOM restarts.
 
 
 
@@ -1350,7 +1654,7 @@ Developer retains personal SMTP setup and Send test email. Those sending credent
 
 
 
-Right-click a working stop order on the chart. Convert to trailing stop asks for a distance in points and then walks the stop behind the best price on every quote. Convert to AI trailing stop asks for nothing: it starts trailing at the gap the stop has at that moment, and about every 45 seconds the selected AI provider reviews recent 1-minute and 5-minute bars, ATR, the fast and slow averages, VWAP, the day's range, your entry and the current stop, and sets how tight to trail. It can also name a structure level, such as the last swing low, for the stop to sit beyond. The level is checked against the price at the moment the AI answers, which can be a minute after it was asked: a level the market has reached in the meantime is ignored. FastDOM applies that setting on every quote, so the stop reacts between reviews. While the AI is managing a stop, its marker on the chart reads AI STP (or AI SL) instead of STP, and returns to the plain label when AI trailing ends. The reason for each setting appears on the chart's status line. Stop AI trailing in the same menu ends it and leaves the stop where it is.
+Right-click a working stop order on the chart. Convert to trailing stop asks for a distance in points and then walks the stop behind the best price on every quote. Convert to AI trailing stop asks for nothing: it starts trailing at the gap the stop has at that moment, and the selected AI provider reviews recent 1-minute and 5-minute bars, ATR, the fast and slow averages, VWAP, the day's range, your entry and the current stop, and sets how tight to trail. Each answer also sets when the AI looks again, between 20 and 120 seconds; a review comes sooner, but not within 15 seconds of the last one, when price runs half an ATR past where the last review saw it. It can also name a structure level, such as the last swing low, for the stop to sit beyond. The level is checked against the price at the moment the AI answers, which can be a minute after it was asked: a level the market has reached in the meantime is ignored. FastDOM applies that setting on every quote, so the stop reacts between reviews. While the AI is managing a stop, its marker on the chart reads AI STP (or AI SL) instead of STP, and returns to the plain label when AI trailing ends. The reason for each setting appears on the chart's status line. Stop AI trailing in the same menu ends it and leaves the stop where it is.
 
 The AI is told which session it is (regular, pre-market or after-hours) and the current spread. Outside regular hours it is asked to give more room, and FastDOM enforces a wider minimum: the distance is never less than two spreads or half a 5-minute ATR, against one spread or a quarter of an ATR in the regular session.
 
@@ -1358,19 +1662,21 @@ A virtual stop (the dashed S pill marked SL·SYN, used for stocks when the broke
 
 
 
-Both kinds only ever move the stop toward price; a wider setting never loosens a resting stop. For the AI version the distance is limited to between a quarter of an ATR and four ATRs, the stop is kept at least two ticks from the market, and the AI cannot cancel, sell or change targets. If the AI is slow, unreadable or unavailable, trailing continues at the last distance and the status line says so. Trailing works only while FastDOM is running and receiving quotes; if it closes, the stop stays resting at the broker at its last price. Each review is one AI request, so a managed position uses roughly one request every 45 seconds. The AI's choices are judgement, not a tested edge.
+Both kinds only ever move the stop toward price; a wider setting never loosens a resting stop. For the AI version the distance is limited to between a quarter of an ATR and four ATRs, the stop is kept at least two ticks from the market, and the AI cannot cancel, sell or change targets. If the AI is slow, unreadable or unavailable, trailing continues at the last distance and the status line says so. Trailing works only while FastDOM is running and receiving quotes; if it closes, the stop stays resting at the broker at its last price. Each review is one AI request, so a managed position uses one request every 20 seconds to 2 minutes, as the AI chooses, and more often while price runs fast. The AI's choices are judgement, not a tested edge.
 
 
 
 # Indicators | EMA, VWAP, Bollinger Bands, and ATR
 
-These are descriptive calculations on available data. Enable them from Indicators. The gear controls supported parameters and styling; labels may retain familiar names such as EMA9 even when a customized period is used, so inspect the displayed period/settings.
+These are descriptive calculations on available data. Enable them from Indicators. The gear controls supported parameters and styling. The names in the Indicators list show the settings in use, for example Bollinger Bands (20,2) or MACD (12,26,9), and the legend names each moving average by type and period, such as EMA 20.
 
 
 
-## EMA fast and slow
+## Moving averages (EMA and SMA)
 
-An exponential moving average weights recent closes more heavily. A shorter period reacts faster but changes direction more often; a longer period is smoother and lags more. Price crossing an EMA or fast/slow crossing can describe a change in recent trend, but is not an automatic entry signal. Changing timeframe changes what a period represents. Both EMA overlays are display-only.
+The moving averages are listed at the top of Indicators. A new chart starts with EMA 9 (yellow) and EMA 20 (blue) unless you have saved other defaults. **+ Add EMA / SMA** adds a line, up to 32; the gear beside a line sets its type (EMA or SMA), period, colour, width and line style, and × removes it. Every line is calculated on the close. **Use as defaults** saves this chart's list for charts opened later; charts already open keep their own. Configuration > Indicators edits the same default list.
+
+An exponential moving average weights recent closes more heavily; a simple moving average weights its last closes equally and starts once that many bars are loaded. A shorter period reacts faster but changes direction more often; a longer period is smoother and lags more. Price crossing an average or a fast/slow crossing can describe a change in recent trend, but is not an automatic entry signal. Changing timeframe changes what a period represents. Moving averages are display-only.
 
 
 
@@ -1400,7 +1706,7 @@ The center is an exponential moving average of the close and the bands sit a mul
 
 ## ATR gadget
 
-ATR measures typical true range, including gaps, over its input series. Enabling ATR exposes a movable timeframe picker. FastDOM projects ATR High/Low from yesterday's close for the selected timeframe. These are volatility-based distances, not guaranteed daily boundaries. A daily ATR and a five-minute ATR measure different horizons. Read the selected timeframe and source before comparing levels.
+ATR measures typical true range, including gaps: here a 14-bar Wilder average over the completed bars of the timeframe you pick. Enabling ATR shows a movable picker with 5m, 15m, 30m, 1H, 4H and Daily. The chart draws ATR H and ATR L that distance above and below an anchor: yesterday's close for Daily, and for the other timeframes the close of that timeframe's last completed bar, so those lines move as its bars complete (the chart re-reads them every 30 seconds). These are volatility-based distances, not guaranteed daily boundaries. A daily ATR and a five-minute ATR measure different horizons. Read the selected timeframe and source before comparing levels.
 
 
 
@@ -1621,7 +1927,7 @@ Row height is a whole number of ticks, about one row every five pixels of the pr
 
 ## L2 Imbalance panel
 
-The symmetric imbalance compares bid and ask resting size around a zero center. Positive/green is bid-heavy; negative/red is ask-heavy. Live sub-bar sampling can show changes within a candle. The panel's history begins with available collection; enabling it does not guarantee full historical backfill. Archive availability in other tools does not mean this indicator reconstructs the same history automatically.
+The symmetric imbalance compares bid and ask resting size around a zero center. Positive/green is bid-heavy; negative/red is ask-heavy. Live sub-bar sampling can show changes within a candle. FastDOM records the imbalance about once a second for every symbol whose live book it is receiving. With the panel on, the chart loads up to the last 24 hours of those readings for its symbol, so the line has data only for times when that book was arriving.
 
 
 
@@ -1675,7 +1981,7 @@ The Alerts option adds chart state-change markers and requires RSI × Book enabl
 
 ## Big Trades
 
-Big Trades groups same-side native prints within a short interval (500 ms) into larger trade clusters and draws bubbles. Green denotes classified buying and red classified selling; bubble numbers represent instrument units/contracts according to the feed. Top 10/25/50 controls the displayed selection.
+Big Trades groups same-side native prints within a short interval (500 ms) into larger trade clusters and draws bubbles. Green denotes classified buying and red classified selling; bubble numbers represent instrument units/contracts according to the feed. Top 10, Top 25 (the default) or Top 50 sets how many of the session's largest bursts are drawn. The box beside it sets a minimum burst size in shares or contracts; 0, the default, sets no minimum. Fewer bubbles appear when bursts are below that size or outside the visible chart. Checking Signals also turns Big Trades on.
 
 
 
@@ -1785,7 +2091,7 @@ Sending needs a fresh quote snapshot (under 60 seconds old). A leg whose own quo
 
 **Review position**, next to Close existing spread, opens the selected account's option holdings. It loads when opened and when you select a card; after that use **Refresh**. There is no automatic refresh.
 
-Linked position cards come first, then the individual contracts. Select a card, a single option, or one to four contracts on the same underlying with a quantity per set.
+Linked position cards come first, then the individual contracts. Select a card, a single option, or one to four contracts on the same underlying with a quantity per set. For your own combination, open **Custom selection / ratios** below the payoff chart, tick the contracts, enter each one's **Per spread** quantity and choose **Refresh**. **Order quantity** counts contracts for a single option and sets for a combination.
 
 Each card names the structure and describes its expiration payoff. This does not establish the original entry cash flow or whether the position is profitable:
 
@@ -1808,7 +2114,7 @@ Single long or short calls and puts are supported the same way. For a single opt
 Set **Order quantity** and choose:
 
 - **Add to position…**: opens the editable opening review for the same legs, directions and ratios. It first refreshes holdings and quotes and checks for overlapping or unresolved orders, then sends one opening order through the normal risk checks. Opening short options still needs the account's permission and passes the maximum-risk limit.
-- **Close selected spreads…**: opens the closing ticket with those legs and quantity, after fresh holdings confirm them. The closing ticket keeps its own confirmation and checks.
+- **Close position…**: opens the closing ticket with those legs and quantity, after fresh holdings confirm them. The closing ticket keeps its own confirmation and checks.
 
 After an add, further actions on those contracts wait until the broker reports the order finished and fresh holdings match. If the outcome of an order is unknown the contracts stay blocked and nothing is retried; check Orders and the broker. An accepted opening order is not proof of a fill.
 
@@ -1873,6 +2179,56 @@ To improve your chance of a fill, use **Change price…** under the spread in Op
 
 
 Only the price changes: the legs and quantity stay the same. A spread cannot switch between debit and credit this way, and a partly filled spread cannot be repriced; cancel it and enter a new one instead. The new price passes the same risk checks as a new order, including the kill switch and max order risk. The order can still fill at the old price while the change is in flight, so confirm the result in your broker's order list. Rolling a spread is not available yet. Chain quotes are snapshots. Use Refresh quotes before pricing, because they do not update on their own.
+
+
+
+# Options | Close an existing spread
+
+
+
+## One net closing order
+
+
+
+In Options Trader, select **Close existing spread…**. The window loads the selected account's option holdings; **Reload positions** reads them again. Tick a single option, or two to four contracts on the same underlying to close together. For a vertical, tick its long and short contracts and leave Contracts per set at 1. Set **Spreads** (**Contracts** for a single option), then choose **Refresh quotes**: it fills **Net limit** with the mid price and sets **Pay debit (off = receive credit)** to match. **Mid** and **Natural** put those prices back in **Net limit**; **GTC (off = Day)** sets how long the order works. **Review closing order…** shows the complete ticket. Two or more contracts are sent as one Schwab multi-leg closing order, with no individual-leg fallback; a single option is sent as an ordinary limit order. The displayed total excludes fees.
+
+**Refresh quotes** also fills the **Estimated P/L** card beside the price controls, for the selected closing quantity before fees. It follows your edits to the net limit and to debit or credit, and shows Unavailable when a quote or the broker's cost is missing. Changing the quantity requires refreshing quotes again.
+
+The ticket and the confirmation state what the close locks in: the net price the spread was opened at (from the broker's average fill prices) and the estimated P/L at the entered limit, before fees. If the broker reports no average cost for a leg, the line says the estimate is unavailable; it never blocks the close.
+
+After a close is sent, the window holds the contracts in that order: it will not quote or review them again, and says so, because a second close for the same contracts could double the order. Other positions in the list can still be closed from the same window. Selecting different contracts clears the limit price, so refresh quotes to price the new spread and check whether it is a debit or a credit. To close the same contracts again (for example after cancelling the first order at the broker), check Orders, then close and reopen the window.
+
+
+
+The app refreshes quotes and verifies holdings and outstanding orders before sending.
+
+If the account changes, quotes are stale, a leg is no longer held or an order already
+
+uses those contracts, submission is blocked. Check Orders for fills or Change price….
+
+Accepted does not mean filled. After an uncertain outcome, check your broker before
+
+retrying. Other brokers are not supported by this spread-close screen.
+
+
+
+# Options | Shared AI assessment
+
+
+
+## Ranking and setup quality
+
+
+
+AI score list and the selected ticket share an assessment for the same spread, entry price, underlying price and quote snapshot. Scores use one rubric: Strong 80-100, Reasonable 60-79, Marginal 40-59, Poor 0-39. Highest ranked in a scan does not mean a profitable trade. The AI can decline to shortlist any candidate; the screen then says No attractive setup identified.
+
+
+
+Use loads the scored candidate and its assessment. Refresh assessment reuses unchanged inputs; Refresh quotes loads a new snapshot and clears the old scan. Changed inputs or AI provider/model require a new assessment. The ticket shows the previous score when reassessed. Assessment is per spread; position quantity still scales the displayed payoff and risk.
+
+
+
+Break-even movement and payoff are calculated. AI commentary is advisory. The AI judges the spread from the gathered market evidence (price action, volatility, market regime, earnings, scheduled releases and recent headlines) and states its own price view, as described in Options Trader; model probability is not a calibrated forecast. Neither the score nor ranking establishes expected return. Invalid AI responses do not create recommendations. AI never submits or blocks an order.
 
 
 
@@ -1941,6 +2297,10 @@ If stock candles work but these overlays do not, check options collection, chain
 
 
 
+If the chart is too small to fit Gamma status beside or below its session labels, the status box is hidden until space becomes available; manually dragged placement remains user-controlled.
+
+
+
 # Order flow | L2 Heat and current depth
 
 More > L2 Heat opens the depth-oriented view. It represents currently available resting liquidity and price aggregation. It should be distinguished from the time-history BookMap window and from executed Footprint volume.
@@ -1969,6 +2329,10 @@ If the display is blank, inspect provider/source status and depth counts before 
 
 
 
+An authoritative empty Schwab depth book clears displayed liquidity.
+
+
+
 # Order flow | BookMap heatmap
 
 More > BookMap opens the time-based liquidity heatmap. It visualizes how resting depth evolves, with price and other supported trade overlays. Unlike a static ladder, the horizontal dimension shows history over the selected window.
@@ -1977,7 +2341,9 @@ More > BookMap opens the time-based liquidity heatmap. It visualizes how resting
 
 ## Controls
 
-WINDOW selects the visible history horizon, from seconds through longer minute/hour ranges. HEAT adjusts intensity normalization. LIQ RANGE limits the visible price neighborhood. Add Symbol creates a pinned tab; use the tab close control to remove it. These choices affect presentation and subscriptions, not your broker account.
+WINDOW selects the visible history horizon, from seconds through longer minute/hour ranges. HEAT adjusts intensity normalization. LIQ RANGE limits the visible price neighborhood. **+ Symbol** creates a pinned tab; use the tab close control to remove it. These choices affect presentation and subscriptions, not your broker account.
+
+Right-click the heatmap to choose how it follows price: **Recenter: auto/BBO**, **Recenter: auto/trades**, **Recenter: none** or **Recenter: last price**, or **Recenter now** once. Its **Settings** submenu turns layers on and off: Heatmap, Candlesticks, Best bid/ask lines, Trade bubbles, Volume bars, Price path, Large order highlights, Working orders, Book totals and Last price line. The mouse wheel widens or narrows the price range around the pointer, Ctrl+wheel stretches or squeezes time, and Shift+wheel scrolls through time. Drag the heatmap to pan, or drag up or down on the price column to show more or fewer levels. The arrow keys scroll (hold Shift for bigger steps); Home goes to the oldest history and End to the latest.
 
 
 
@@ -2035,15 +2401,23 @@ If you see price bars but no footprint values, verify native trade collection an
 
 
 
+## Stored history and the data provider
+
+Footprint history now follows the selected market-data provider. Switching providers also refreshes Footprint, Market Pulse tape, Big Trades and Time & Sales. SQLite retains older aggregates whose provider was not recorded, but does not display those as another provider's data. Available provider-labelled native trades reconstruct missing closed minutes. Live classification uses the contemporaneous quote when available; reconstructed historical sides without recorded quotes are estimates, using provider aggressor and chronological price direction. Rebuilt candles include the accepted archive's price range and first/last trade times.
+
+
+
 # Order flow | Time & Sales tape
 
 More > Time & Sales shows individual or feed-provided execution prints over time. Read time, price, size, and side classification together. Tape describes completed executions, while BID/ASK depth describes resting orders.
+
+The tape follows the DOM's symbol and switches when the DOM does; it has no symbol box of its own. It opens with the last 10 minutes of prints FastDOM has stored for the symbol, newest at the top, with times in this PC's time zone. Buys are green, sells red and unclassified prints gray; prints of at least 1,000 shares, or 20 contracts for futures, are bold in a lighter shade. **Min** hides new prints smaller than that size; 0 shows all.
 
 
 
 ## Pause and Clear
 
-Pause freezes the displayed tape while prints keep collecting; resuming reveals the continuing stream. It does not pause the broker, market, order routing, or archive collection. Clear clears the visible tape view according to the control; it is not a cancel-orders command.
+Pause freezes the displayed tape while prints keep collecting; on resume the newest 400 prints that arrived meanwhile appear and any older ones are skipped. The tape keeps at most 400 rows. It does not pause the broker, market, order routing, or archive collection. Clear clears the visible tape view according to the control; it is not a cancel-orders command.
 
 
 
@@ -2083,6 +2457,8 @@ Data is read-only public information fetched on demand and cached (Nasdaq and St
 
 More > Movers presents the available mover/universe data and offers Refresh. While any list is being fetched, Searching with three pulsing dots shows beside the window title on every tab; an empty list is final only once it has gone. Treat the displayed ranking as a screen of the supplied universe, not a complete scan of every tradable security. Confirm symbol, quote freshness, volume/liquidity, and the reason a candidate is listed before opening a chart.
 
+Trading shortcuts keep working while Movers has focus (not while you type in one of its boxes): a hot button's shortcut or a keyboard-only action acts on the main window's symbol and account, exactly as if pressed there. Clicking a row makes that row's stock the main window's symbol, so a shortcut pressed next trades it. The shortcuts of the standard Risk Buy and Risk Sell buttons work only in the main window and in charts.
+
 
 
 **With Finviz Elite** (a token saved and tested under Configuration > Services > FINVIZ ELITE), Finviz comes first everywhere FastDOM looks across the market, and Finviz does the scanning: FastDOM asks for Finviz's own **Top Gainers**, **Top Losers** and **Most Active** lists, the momentum rule ($1 and up, up 5% or more, over 100,000 shares) and the busiest ETFs, and only the matching rows come back (a few hundred, not the whole market). Top Gainers, Top Losers, Most Active, Momentum Scan and the Market Desk's market picture all use these answers, shared until the next refresh. How often that is comes from Configuration > Services > SCANNER > **Refresh seconds** (at least 10 seconds with Elite, at most 5 minutes; a changed value applies the next time Movers is opened). Before a scan is sent, FastDOM checks every filter against Finviz's live list of choices, and an answer far longer than the scan should give is refused, because Finviz ignores a choice it does not know and returns everything. The Market Desk's advancing and declining percentages are Finviz's own count of stocks trading over 100,000 shares today that are up or down, read once a minute. Momentum Scan covers stocks priced $1 and up with Elite. Each ranked tab lists its top 200. Relative volume is against Finviz's three-month average volume. If Finviz does not answer, refuses the token or returns too little, the sources below are used, the status line says "Finviz Elite not used:" with the reason, and Finviz is asked again after a minute. Without Elite, nothing below changes. The opening-range (ORB) scan still measures its gap and premarket volume from your broker's bars; only the list of names it checks comes from this snapshot.
@@ -2105,14 +2481,94 @@ ORB Scan is a separate tab for opening-range stock selection. With validated Fin
 
 
 
-The scan refreshes about every two minutes or when you press Refresh. Below the values, a source line states where the data came from (the TradingView screener, or broker price history when the fallback ran), how fresh it is as the source itself reports it (Real-time, Delayed 15 min, End of day), what the gap is measured from, and how many stocks were examined. Each row repeats this in its Source and Data columns, so a mixed result is visible row by row. From shows Watchlist for symbols that are also on your watchlist. If the screener cannot be reached, the scan falls back to daily and five-minute price history from your connected market-data broker for up to 80 symbols taken from the broad discovery snapshot and your watchlist, and the status line says so; that path is slower and can miss thinly traded gappers. The values are shown at the top of the tab as Min gap (ATR), Min ATR %, Min premarket $M, Min price $ and Show top. **Fill ORB UP / ORB DOWN each morning** (off by default; press Apply to save) makes FastDOM run the same scan once a minute from 8:20 to 8:29 Central on trading days, even with Movers closed, and replace the named watchlists ORB UP (top rows gapping up or flat) and ORB DOWN (top rows gapping down) with the result; the saved lists take their new symbols in a single step (an armed run never follows a half-replaced list), an open list window then catches up in place, and the activity log records each fill (a pass that takes longer than 45 seconds, or ends in the last 15 seconds before 8:30, leaves the lists as they were and the activity log says so; when the broker is slow to answer, the lists are still filled, from the screener's figures). It places no orders.
+While Movers is open the scan refreshes about every two minutes from 3:00 to 8:40 Central, while the premarket figures and the gap are still changing, and about every ten minutes at other times; Refresh runs it at once. Below the values, a source line states where the data came from (the TradingView screener, or broker price history when the fallback ran), how fresh it is as the source itself reports it (Real-time, Delayed 15 min, End of day), what the gap is measured from, and how many stocks were examined. Each row repeats this in its Source and Data columns, so a mixed result is visible row by row. From shows Watchlist for symbols that are also on your watchlist. If the screener cannot be reached, the scan falls back to daily and five-minute price history from your connected market-data broker for up to 80 symbols taken from the broad discovery snapshot and your watchlist, and the status line says so; that path is slower and can miss thinly traded gappers. The values are shown at the top of the tab as Min gap (ATR), Min ATR %, Min premarket $M, Min price $ and Show top. **Fill ORB UP / ORB DOWN each morning** (off by default; press Apply to save) makes FastDOM run the same scan once a minute from 8:20 to 8:29 Central on trading days, even with Movers closed, and replace the named watchlists ORB UP (top rows gapping up or flat) and ORB DOWN (top rows gapping down) with the result; the saved lists take their new symbols in a single step (an armed run never follows a half-replaced list), an open list window then catches up in place, and the activity log records each fill (a pass that takes longer than 45 seconds, or ends in the last 15 seconds before 8:30, leaves the lists as they were and the activity log says so; when the broker is slow to answer, the lists are still filled, from the screener's figures). It places no orders.
 
 
 Change any of them and press Apply to save and rescan; Defaults restores 0.3, 2, 100, 20 and the top 10. The line below the boxes states the values in use. Input that is not a plain number, or is outside 0–20 ATR, 0–100% or $0–1,000,000M, is refused and nothing changes. After 8:40 Central the timer refresh slows to about every ten minutes, because the gap and premarket total no longer change. The scan is a screen for choosing what to watch, not an order signal. Because only the most active qualifying names are measured, a thinly traded gapper can be missed.
 
+### PEG: the Power Earnings Gap list
+
+The **PEG** tab of More > Movers (after ORB SCAN) keeps a list of stocks that made a Power Earnings Gap: a gap up on an earnings report that held and closed near the high on heavy volume. It is the setup Trader Stewie (Art of Trading) tracks on his public watchlist; the figures below were measured from the candles he labels there in December 2026, and eleven of his eighteen labelled candles meet all of them. The rest of his are smaller moves in very large companies, which this list does not catch.
+
+A stock is listed when, on its **first regular session after the earnings report**, all of these hold:
+
+- it opens 5% or more above the prior close;
+- it closes 8% or more above the prior close, above its open, and in the top 40% of the day's range;
+- it never trades down to the prior close during the day;
+- volume is 2 times the average of the 50 sessions before, or more;
+- $90 million or more is traded on the day (volume times the close);
+- the stock is $10 or more and trades 200,000 shares a day on average (Finviz's figures).
+
+A report after the close is judged on the next trading day; a report before the open on the same day. When Finviz gives no time, or a midday time, both days are measured once both are complete and the one with the larger gap counts.
+
+A stock **leaves the list** when it closes below the prior close of its gap day (the gap is filled), after 60 sessions, when a later earnings report gives it a new Power Earnings Gap (the new gap replaces the old one), or when its prices stop for 5 sessions. A later report that is not a Power Earnings Gap changes nothing: the old gap stays until one of the other rules removes it. A gap that was filled is not listed again.
+
+**How it is kept.** Every 5 minutes FastDOM checks whether the last completed session has been worked; a session is complete 20 minutes after its close. If not, it reads from Finviz's free pages the stocks that reported earnings in the last 5 days (on the first run, and after a pause of more than four sessions, also the previous week and this month), then reads six months of daily bars for each new reporter and each listed stock: from your connected market-data broker, or from Yahoo's public daily chart when the broker has none. At most 40 stocks are read per pass, three at a time, so a busy earnings day is finished over several passes; the status line says how many are still to check. Each report is judged once and the reason is remembered. The bars are asked for up to the moment of the request, because Schwab's daily history otherwise ends at the business day before and the session that has just closed would be missing all evening. A stock whose daily bars still stop before the session (the source is behind, or the stock did not trade) is asked for again an hour later, not every 5 minutes, and the status line says how many are waiting; one whose bars could not be read at all is asked again after 15 minutes. **Scan now** and **Check symbols** ask at once. A reporter is given up only after five tries and once its session is five sessions old, so a report of the last days is never lost to late bars or an evening without a connection. When no bars at all could be read, the next automatic pass waits 15 minutes. Nothing runs during a replay.
+
+**On the tab:**
+
+- **Keep the PEG watchlist filled** (on by default): the automatic upkeep runs, and after each pass the named watchlist **PEG** is made to hold exactly the listed symbols, the most recent gap first. Symbols you add to that watchlist by hand are removed at the next pass, and a deleted PEG watchlist comes back while there is a listed stock. Untick the box to stop the rewriting; the watchlist then stays as it is. The automatic upkeep of the list itself stops only when this box and all four alert boxes are off, because the alerts need the list's levels of the last session. The watchlist is not created while the list is empty.
+- **Scan now** runs a pass at once, whatever the tick box says, and reads the reporters again.
+- **Check symbols**: type one or more symbols (up to 40) and press **Check**. FastDOM looks up each stock's last earnings report, judges it again and answers per symbol: listed with the gap's date, or the first rule it failed with the figure (for example "not a PEG on Dec 9: closed +6.2% on the day (8% or more needed)"). This is how an older gap, from before Finviz's windows, gets onto the list.
+- The table shows, per stock: the PEG day, when it reported (BMO before the open, AMC after the close), gap %, day %, volume against the 50-day average, the prior close (**Prior**, the level that takes it off the list), the PEG day's low and high, the last close checked (**Last**), the change from the PEG close to it (**Since**), the 20-day EMA at that last close (**EMA20**), how far the last close is above it (**vs EMA**), the 14-day ADX (**ADX**), and the sessions from the PEG day to that last close (**Age**). Click a row to load the symbol; click a heading to sort.
+- The lines above the table give the last run and its result, today's alerts, and what the last alert check found; the activity log records each addition and removal.
+
+**Alerts on the list.** Four tick boxes after "Alert when a listed stock", all on by default; each saves when clicked:
+
+- **goes red to green**: only in the session after the PEG day. The stock opens below the PEG day's close and then trades back above it. This is Trader Stewie's entry for the setup. Example: "PEG red to green: AVAV 140.20 is back above the gap day's close 140.05 after opening at 138.20 (-1.3%). Gap day low 121.05."
+- **pulls back to its 20 EMA**: today's low reaches the 20-day exponential average of the closes (the EMA20 column, fixed at the last close), after a last close above it. The alert gives the ADX and says whether it is 30 or more, which is what Linda Raschke's "Holy Grail" setup asks for; under 30 the pullback is still reported, as not a Holy Grail setup. Not raised when the average is at or under the gap's floor, where reaching it would fill the gap.
+- **trades above the pullback day's high**: the session after a pullback day, the price trades above that day's high. A pullback day is a finished day that met the pullback test above: from a close above the 20-day EMA it traded down to it. A stock that has been closing below its average does not qualify, however low it trades. This is the Holy Grail entry; the alert again gives the ADX.
+- **trades below its gap floor**: the price is below the close before the PEG day (Prior). A close there takes the stock off the list that evening.
+
+How the alerts work: every 30 seconds in the regular session (9:30 Eastern to the close, trading days) FastDOM reads one quote snapshot of the listed stocks from your market-data broker, 50 symbols a request, with no streaming subscriptions. Each alert is raised at most once per stock and day, also across a restart (the record is peg-alerts.json in the user-data folder). An alert plays the alert sound, shows as a toast, is written to the activity log and is kept in the history of **More > Alerts**; it does not count as one of the 50 saved alert rules. Several alerts found by the same check sound once, and each has its own line in the activity log and the history. No email is sent. On a day when FastDOM is started after the open, the first check can report several pullbacks and gap-floor breaks at once, because those describe the day so far.
+
+The two crossing alerts (red to green, above the pullback day's high) are raised only when FastDOM saw the price on the other side no more than two minutes earlier, or when the crossing is already done in the first two minutes after the open. A crossing made while FastDOM was closed, or while quotes were missing for longer, is not announced afterwards. The pullback and gap-floor alerts describe the day's state, so they are raised the first time FastDOM sees them, also after a late start.
+
+A stock is watched only when the list is checked through the session before today; until the upkeep has caught up the line says how many are waiting. Delayed quotes, a quote last updated before today's open, and a quote still showing yesterday's high and low are not used. With every box off, nothing is requested. The background job is **PEG alerts** under Configuration > Background.
+
+Limits of the alerts: FastDOM must be open; a move and reversal inside 30 seconds can be missed by the crossing alerts; the 20-day EMA is the one at the last close, not recalculated with today's price; the levels come from six months of daily bars; ADX 30 and the 20-day length are the published setups' figures, not results measured on this list. An alert is a notification. It never places, changes or prepares an order.
+
+The list is saved in peg-list.json in the user-data folder. If that file cannot be read, it is left as it is and the tab says so. The background job is listed under Configuration > Background as **PEG list upkeep**, with its last result.
+
+Limits to keep in mind: the earnings date and time are Finviz's and can be wrong or missing; only stocks at $10 and 200,000 shares a day are read; a stock with fewer than 50 sessions of history before its report cannot be judged; the list is built from completed daily bars, so a gap made today appears after today's close (use the **Power Earnings Gap** quick scan for today); the thresholds describe a trader's past selections, not a tested edge. The list is a screen for choosing what to watch. It places no orders.
+
 
 
 A fast percentage change can result from a small base price, sparse trading, or a session change. A ranked name is not a recommendation and does not establish that your account can trade it. If the list is empty, check the configured universe/source and connection before assuming there are no movers in the market.
+
+
+
+# Analysis | ORB Desk
+
+## Use the Desk
+
+Market Movers > ORB DESK adds a read-only assessment to the existing ORB SCAN.
+Run the scan, enter the market benchmark you want to compare against, then Update context.
+The saved ORB SCAN criteria remain authoritative. The strategy watchlists are unchanged.
+The Desk retains up to 60 scan candidates and polls minute history for up to 20, every
+15 seconds while the window remains open. This is not tick streaming. Network timeouts
+can lengthen the interval. Recent bars do not prove exchange-feed completeness.
+
+The table reports pass/fail/unknown eligibility, 1m/5m watch plans, opening-range levels,
+VWAP, same-clock-window volume relative to at least five available prior sessions,
+and strength versus the chosen benchmark measured from the regular-session open.
+A missing minute invalidates the opening range; stale/delayed measurements cannot
+produce a qualified watch. Entry plans stop after the first 15 minutes. Click a row
+for the latest timestamped headline, explanation, source and missing inputs.
+
+## Discretionary research
+
+Analyze shortlist requests public catalyst and sector research from the configured AI
+provider using the captured evidence cutoff. The opinion is timestamped, expires from
+shared context after five minutes and never overrides mechanical eligibility. It is a
+manual refresh, not an automatic streaming AI feed. A new scan invalidates old research.
+Sector comparisons, spread, catalyst interpretation and ATR-history length remain
+explicit missing inputs in the deterministic table; the watch labels are not entry signals.
+
+
+Calls and phase changes are
+journaled locally, including unsuccessful/data-missing states. Closing the window stops
+polling and old assessments expire; no orders are placed, changed or armed.
 
 
 
@@ -2165,7 +2621,7 @@ What a scan is and is not: it is a search repeated on a timer. On Finviz's free 
 
 ## News view
 
-Choose **News** among the views above the results (Overview, Trading, ..., News): the table shows each stock's latest headline. Click a stock and all its headlines open in a panel under the table, as Finviz's own news view lists them: newest first, each with its date and time (US Eastern; the date is written on the first headline of each day), the headline as a link and the source. Click a headline to open it in your browser; click another stock to see its news; drag the bar above the panel to make it taller or shorter. With nothing selected the view is the table alone. Clicking a stock still sends it to the DOM, as in every view. With Finviz Elite the headlines come from Finviz Elite's news list (up to 100 a stock, the newest 50 shown, **More** shows the rest); without it, from Finviz's free quote page. Headlines are kept for five minutes per stock.
+Choose **News** among the views above the results (Overview, Trading, ..., News): the table shows each stock's latest headline. Click a stock and all its headlines open in a panel under the table, as Finviz's own news view lists them: newest first, each with its date and time (in your computer's local time zone; the date is written on the first headline of each day), the headline as a link and the source. Click a headline to open it in your browser; click another stock to see its news; drag the bar above the panel to make it taller or shorter. With nothing selected the view is the table alone. Clicking a stock still sends it to the DOM, as in every view. With Finviz Elite the headlines come from Finviz Elite's news list (up to 100 a stock, the newest 50 shown, **More** shows the rest); without it, from Finviz's free quote page. Headlines are kept for five minutes per stock.
 
 ## With Finviz Elite
 
@@ -2179,7 +2635,7 @@ If you subscribe to Finviz Elite and have saved your token (Configuration > Serv
 - **The AI uses it too.** ASK AI here, **Create with AI** in Watchlists and screening questions in the Market Desk go through the same Finviz planner. With Elite the AI is told about the real-time lists and may use them, so "which stocks are halted right now?", "what moved most in the last 5 minutes?" or "after-hours gainers over $10" become Finviz Elite screens, run on the real-time export (unless the AI gives a filter two values, which then runs on the free pages). The answer says "from Finviz Elite (real-time)" when it came from there. The Market Desk's market picture also comes from Finviz Elite (see Movers), and its answers name that source. Ask FastDOM (help) knows all of this from this manual.
 
 - **MOVE** (next to Scan) lists only the stocks that moved at least a chosen amount over a chosen time: up or down 0.5, 1, 2, 3, 5 or 10 percent, in the last 1, 2, 5, 15 or 30 minutes or the last hour. Finviz has no filter for this, so FastDOM applies it to the rows it has read; changing it needs no new request. "any move" switches it off.
-- **Ready-made Elite screens** lead the SAVED list: sudden up-moves and down-moves (2% in 5 minutes among stocks at $20 or more with $100M traded today), 1-minute bursts (1% up), halted stocks, and Finviz's own top gainers of the last 5 minutes.
+- **Ready-made Elite screens** come first among the ready-made screens in the SAVED list: sudden up-moves and down-moves (2% in 5 minutes among stocks at $20 or more with $100M traded today), 1-minute bursts (1% up), halted stocks, and Finviz's own top gainers of the last 5 minutes.
 
 A sudden-move scan is therefore one pick: **Elite: sudden up-moves**, then Scan every 10 seconds. Every run reads your liquid universe ranked by its 5-minute move; a stock that crosses 2% joins the list, is marked NEW, moves to the top and rings. Change the two MOVE boxes to make it stricter or looser, and add filters (relative volume, float, news) to narrow it. Finviz's own Top Gainers 5M list is the top twenty of the whole market, mostly small stocks; within a $20 and $100M universe it is usually one or two names, which is why the ready-made screens use the MOVE rule instead.
 
@@ -2198,7 +2654,7 @@ Things to know:
 
 ## Ready-made screens
 
-The **SAVED** list starts with screens built from the rule sets you work from. Picking one loads its filters and runs it; you can change any filter afterwards and save your version under another name. A ready-made screen cannot be deleted.
+The **SAVED** list starts with the screens you saved yourself, followed by screens built from the rule sets you work from. Picking one loads its filters and runs it; you can change any filter afterwards and save your version under another name. A ready-made screen cannot be deleted.
 
 - **W: momentum** (W for Warrior Trading) is Ross Cameron's selection in his own words: price $1 to $20, already up 10%, relative volume over 5, float under 20 million, biggest gainers first. **Warrior: momentum with news today** adds a headline today. He checks the catalyst by eye; so should you.
 - **A: gappers and movers** (A for Andrew Aziz; up 2% and down 2%) is the Gappers watch list from Andrew Aziz's scanner settings: $5 and up, 50k shares, ATR 0.5, 2% from the close. On the free pages it works from the open, not premarket.
@@ -2291,6 +2747,7 @@ Open **More > Quick scans**. A small window opens, about 290 by 240 pixels, with
 - **Small Cap - 5 Pillars**: Ross Cameron's selection: $1 to $20, up 10% or more, 5 times normal volume, float under 20 million. The news is not checked here. List.
 - **Small Cap - HOD** (high of day momentum): the 5 Pillars stocks that are within 1% of the day's high. Log. Finviz has no "new high of the day" event, so a stock is logged when a run finds it there; a high made and lost between two runs is not seen.
 - **Liquid - Gap Up** and **Liquid - Gap Down**: $20 and over with $100 million traded today, gapping 1% or more. Lists. **$ Vol** is volume times price.
+- **Power Earnings Gap**: stocks whose first session after an earnings report is today and that are, so far, gapping the way the PEG list asks: $10 and over, 200,000 shares a day, opened 5% or more above the prior close, up 8% or more, above the open, 2 times relative volume, never below the prior close today, and in the top 40% of today's range. List, shown from 9:47 Eastern (before that Finviz's free figures are still the session before). It is today's picture and can change before the close; the stock joins the PEG list (More > Movers > PEG) only if the finished day passes. The $90 million traded rule of the list is not applied here.
 - No scan shows more than six columns.
 - With Finviz Elite only: **Running Up** and **Running Down** (Finviz's top gainers and losers of the last 5 minutes across the whole market that moved 2% or more in those minutes), **Liquid - Running Up** and **Liquid - Running Down** ($20 and over, $100 million traded, 2% or more in the last 5 minutes) and **Halts** (stocks Finviz lists as halted; a resumption is not reported). All logs.
 - **Everything in the Screener's SAVED list** follows: first the screens you saved yourself (More > Scan, **Save**), then the Screener's ready-made ones (the **W:** and **A:** screens, and with Finviz Elite the **Elite:** ones). Their names are shortened here ("W: momentum", "A: gappers up"); a name of yours loses anything in brackets and is cut at 21 characters, which is what the box shows at the window's opening width. A screen with a MOVE rule is a log of the stocks that cross it; any other screen is a list. To make a quick scan of your own, set it up once in the Screener and save it; it is in the list of the next Quick scan window you open.
@@ -2359,7 +2816,7 @@ Open **More > Market**. The window answers four questions about the whole market
 
 ## Where the figures come from
 
-Everything is read from public Finviz pages without a key or an account: the home page (market-wide counts), the sector and industry performance pages, and the screener's list for the chosen index (one request; two for the Russell 2000). Finviz states that stock quotes on its free pages are delayed 1 minute. Figures are kept for five minutes; **Refresh** reads the pages again. The status line names each part, how much it returned and when it was read. If one page cannot be read, the others still show and the failed part says UNAVAILABLE; if a refresh fails, the earlier figures stay on screen and are marked as the earlier copy. A stock with no figure for a period (a recent listing has no 52-week figure) shows an empty cell and is left out of that period's ranking, never counted as zero. Sector names are Finviz's: Consumer Defensive is what index providers call Consumer Staples, and funds have no sector.
+Without Finviz Elite, everything is read from public Finviz pages without a key or an account: the home page (market-wide counts), the sector and industry performance pages, and the screener's list for the chosen index (one request; two for the Russell 2000). Finviz states that stock quotes on its free pages are delayed 1 minute. With a validated Finviz Elite token enabled (Configuration > Services > FINVIZ ELITE), the stock list, the sector and industry tables and the symbols you hold outside the list are read from Finviz Elite first, and from the free pages when Elite does not answer; the status line names the source of each part. The US breadth cards always come from the public home page. Figures are kept for five minutes; **Refresh** reads the pages again. The status line names each part, how much it returned and when it was read. If one page cannot be read, the others still show and the failed part says UNAVAILABLE; if a refresh fails, the earlier figures stay on screen and are marked as the earlier copy. A stock with no figure for a period (a recent listing has no 52-week figure) shows an empty cell and is left out of that period's ranking, never counted as zero. Sector names are Finviz's: Consumer Defensive is what index providers call Consumer Staples, and funds have no sector.
 
 Finviz's weekly figure can differ by a point or two from a table built on exact Friday-to-Friday closing prices.
 
@@ -2390,7 +2847,7 @@ More > Pulse summarizes archived market observations into time slices: range/ATR
 
 2. Choose LOOKBACK, such as one hour through 48 hours, then AGGREGATION, such as one minute through one hour.
 
-3. Press Refresh and inspect the source/coverage status.
+3. Press Refresh and inspect the source/coverage status. While the window is open it also refreshes by itself, faster for finer slices: every 2 seconds at 1-minute aggregation, every 10 seconds at 5 minutes, every 30 seconds at 15 minutes and every minute at 30 minutes or 1 hour, and at once when you bring the window to the front.
 
 4. Compare slices within the same symbol and consistent data coverage. Distinguish quiet trading from missing rows.
 
@@ -2713,7 +3170,7 @@ More > Portfolios builds a list of stocks or exchange-traded funds for a long-te
 
 **Search.** Type in the Search box above the list and it narrows as you type. Words are looked for in the name, the ready-made portfolio's name, the idea you described, the date (2026-12-11, 2026-12, December or Dec), the symbols, company names and sectors of the stocks in it, and the word "bought". Every word typed must match, in any letter case: "dividend 2026-11" finds dividend portfolios saved in November 2026, "nvda" finds every saved portfolio that holds NVDA. The heading shows how many match. Clear shows all again. The unsaved result stays listed whatever is typed.
 
-**Theoretical return.** Selecting a saved portfolio, or pressing UPDATE RETURN, reads the daily closes of each stock and of SPY and shows the Now and Return columns and one line: what the portfolio would have returned if bought on its date at the saved prices and weights, cash earning nothing, next to SPY over the same time. Only closes of the saved day or later count; before the first one the line says there is no close since it was saved. It is price change only and is not a record of fills: orders you sent may have filled at other prices or not at all. A stock with no close since is left out and the count of priced stocks is shown.
+**Theoretical return.** Selecting a saved portfolio reads the daily closes of each stock and of SPY and shows the Now and Return columns and one line: what the portfolio would have returned if bought on its date at the saved prices and weights, cash earning nothing, next to SPY over the same time. Only closes of the saved day or later count; before the first one the line says there is no close since it was saved. It is price change only and is not a record of fills: orders you sent may have filled at other prices or not at all. A stock with no close since is left out and the count of priced stocks is shown. UPDATE RETURN, at the bottom, reads the closes again while the same saved portfolio stays selected. The button is shown only for a saved portfolio: one that is NOT SAVED or still being built was priced a moment ago, so there is nothing to compare yet.
 
 ## Track performance
 
@@ -2729,7 +3186,7 @@ More > Portfolios builds a list of stocks or exchange-traded funds for a long-te
 
 ## Buying the portfolio
 
-**Buying the portfolio.** Enter Amount per stock in dollars and press BUY PORTFOLIO. For a Core mix, whose holdings have different shares, the amount is the average per holding: each fund gets its share of the amount times the number of holdings (for $1,000 and Moderate: $1,800, $900, $300, $1,700 and $300). FastDOM reads the current ask of each holding (the last price when there is no ask) and opens the **BUY PORTFOLIO** review. Nothing is sent before you press SEND there.
+**Buying the portfolio.** Enter Amount per stock in dollars and press BUY PORTFOLIO. For a Core mix, whose holdings have different shares, the amount is the average per holding: each fund gets its share of the amount times the number of holdings (for $1,000 and Moderate: $1,800, $900, $300, $1,700 and $300). FastDOM reads the current ask of each holding (the last price when there is no ask; when no quote can be read in time, the price saved with the portfolio) and opens the **BUY PORTFOLIO** review. Nothing is sent before you press SEND there.
 
 **The review.** One line per symbol: its price, its allocation (its part of the total, in percent), its dollars, the whole shares those dollars buy (the dollars divided by the price, rounded down) and what the shares cost. A symbol whose single share costs more than its dollars shows 0 shares and "Not ordered"; it stays in the list and is not sent. Above the list are the account and trading mode the orders will use and the Total, the dollars shared out over all symbols. Below it, one line says how many orders would be sent as the list stands, for how many shares, the estimated total, what stays unspent, and which symbols are not ordered. While the review is open the Portfolios window waits behind it; the main window does not, so the DOM, the charts and Flatten work as usual.
 
@@ -2751,12 +3208,28 @@ What you change applies to this purchase only: the saved portfolio keeps its own
 
 - No stops or targets are placed, and FastDOM does not sell or rebalance the portfolio later. Manage the positions as any others.
 - The cash share is a recommendation: the amount per stock is what you type. To keep the suggested cash share, size the amount accordingly.
-- If the market is closed, the broker may hold market orders until the next open, when prices can differ from the estimate.
-- In Simulation and in replay the orders go to the simulated or virtual account, like every other order.
+- If the market is closed, the orders wait for the next open, when prices can differ from the estimate. The review and the result both say so, with the time of that open. Until then the orders are listed under Orders in the main window and no position is shown.
+- In Simulation and in replay the orders go to the Simulation account or the replay's virtual account, like every other order.
 
 ## Sources and limits
 
 **Sources and limits.** A stock screen comes from Finviz Elite when a validated token is enabled, otherwise from Finviz's free, delayed pages; fund screens and the Plans tab's holdings always come from the free pages. SPY is the comparison for every plan, bond plans included; the source is shown with each recommendation. Finviz's figures are not audited by FastDOM. The AI's choice and reasons rest on those figures only. The AI provider and model are the ones set for the AI assistant; if that provider fails, the fixed rule is used and the note gives the provider's message. This window is research. It is not personal investment advice and it does not know your finances, taxes or other holdings.
+
+# Analysis | Local alerts and AI-drafted rules
+
+## Local alert rules and AI drafting
+
+Open **More > Alerts**, the chart's **Alerts** button, or **Create Alert** in Desk or Partner. Desk/Partner copy the text you entered into the alert editor. Describe the condition and select **Draft with AI**, or build it manually and press **Review rule** (Draft with AI does that step for you). Review the exact symbol, crossing, confirmations, evaluation timing and expiry, then press **Activate reviewed rule**. It stays greyed out until the rule has been reviewed, and any change in the editor greys it out again until you press Review rule once more. AI only drafts; no alert is armed by analysis, and no alert places orders.
+
+Supported rules cross above/below a literal price, session VWAP, or the high/low of the first 1 or 5 minutes after 09:30 Eastern. Choose live ticks or completed 1-minute closes. Optional AND conditions require price on the same directional side of VWAP and/or bar volume at least a chosen multiple of the prior 20 completed 1-minute bars. Volume confirmation requires candle-close evaluation and at least 21 session bars. VWAP is a volume-weighted typical price of completed 1-minute bars. Dynamic rules currently support equities during 09:30–16:00 Eastern, not futures sessions or options. Unsupported AI requests are rejected rather than translated into arbitrary indicators or trading instructions.
+
+## When a rule fires, limits and data
+
+Rules notify by app sound, toast/activity and saved history. Manage up to 50 saved rules; edit, pause/resume or delete them. New rules expire within 31 days, fire at most once per Eastern session date and stop at their configured total trigger count. Editing and activating a replacement resets that rule's count. The manager also lists existing chart price alerts. Editing a chart alert changes its price/direction in place, preserving its chart line, active/paused state, sound/email settings and original first-quote behavior. Use New to create a richer rule.
+
+FastDOM must remain open with fresh, non-delayed data. No phone app or server is involved. Quotes older than 15 seconds and completed bars more than 90 seconds past their closing time are rejected. History polling runs approximately every 15 seconds plus provider response time; candle-close alerts are not instantaneous. Missing session bars block VWAP/opening-range evaluation. After arming, resuming, restarting, reconnecting or changing data providers, rules establish a new baseline and do not replay crossings that happened while offline. Confirmation must hold on the crossing observation; becoming true later does not trigger. The manager displays waiting states and retains the latest 500 fired events. The alerts of the Power Earnings Gap list (More > Movers > PEG) appear in the same history, sound and toast; they are switched on and off on the PEG tab and are not among the saved rules here.
+
+
 
 # AI and audio | Check Trend, Partner, and Desk
 
@@ -2837,6 +3310,13 @@ Confirm an open position, the exact account/symbol, current working protection, 
 
 Read the management status, last check, next check, and detail messages. AI proposals pass through deterministic validation, the order service, and risk/broker checks; a proposal can be rejected or withheld. An accepted analysis response is not proof every requested protection order was accepted.
 
+**What Manage sends.** Each review asks the model to hold or to propose a stop and profit targets; a proposal is then compared with the position and orders the broker reports at that moment:
+
+- When part of the position has no working stop at the broker (for a stock, during the regular session), Manage places OCO exit orders (a stop and a limit target in each, GTC, regular session only) for the uncovered quantity, split across the proposed targets, without a confirmation. Lone target orders that are already working are cancelled first so they can be rebuilt as OCO pairs.
+- When the position is already covered, Manage changes the prices of the working stop and targets in place. It does not change their quantities or their number, never loosens the stop, and holds when the proposed stop or a target is already crossed by the market.
+- For a stock in pre-market or after-hours trading, where broker stop orders do not work, Manage arms a virtual stop (or moves the one already armed) instead of sending a stop order, and places extended-hours limit targets only when no exit order is working. During pre-market and after-hours trading an existing broker stop is carried over to a virtual stop at its price, including at the moment the regular session ends while Manage is running.
+- Manage does not open, add to or reverse a position. Reviews repeat about once a minute; while the position is not fully covered by broker stops, or after a failed review, the next one starts after 10 seconds.
+
 
 
 ## Stopping and monitoring
@@ -2885,13 +3365,11 @@ Squawk is not a news service, does not identify institutions, and never places o
 
 
 
-
-
 # Automation | Trade Copier and follower verification
 
 More > Trade Copier configures replication of supported FastDOM master actions to follower accounts. It starts **COPY OFF** at application startup. This is execution-capable: enabling it can cause one action to generate orders on more than one account.
 
-Entries are copied with each follower's quantity multiplier and skipped on a follower where that gives zero. Flatten, Reverse, the cancel actions, Stop BE and the percentage buttons are not multiplied: they run on every enabled follower and take their size from that follower's own position.
+An order from a ladder or chart click, and a hot button sized by the Size box, is copied with Size times the follower's multiplier, rounded down, and is skipped on a follower where that gives zero. A script sized in dollars or by risk, such as the standard Buy MKT, Sell MKT, Buy Ask, Sell Bid, Buy Bid, Sell Ask, Risk Buy and Risk Sell buttons, uses the same Amount or Risk box value on every follower: the multiplier does not scale it, although the follower is still skipped when Size times its multiplier is zero. Flatten, Reverse, the cancel actions, Stop BE, Secure, Take 1 and the percentage buttons are not multiplied: they run on every enabled follower and take their size from that follower's own position. SUBMIT in the order ticket is not copied.
 
 
 
@@ -2925,6 +3403,9 @@ Read individual follower messages rather than relying solely on the COPY ON indi
 
 
 
+
+
+
 # Configuration | Application settings reference
 
 Open the main configuration gear. Save commits changes; some are applied immediately and others require reconnect/restart as labeled. The dialog focuses on application settings, with separate secure Schwab setup and broker-account configuration where needed.
@@ -2933,14 +3414,14 @@ Open the main configuration gear. Save commits changes; some are applied immedia
 
 ## Brokers
 
-Enable the brokers you use; the currently running broker cannot simply be disabled.
+Enable the brokers you use; the currently running broker cannot simply be disabled. Simulation, the practice account kept on this computer, is a tick box of its own and may be the only one ticked. The box beside each broker chooses where its quotes, order book and charts come from: the broker's own data unless you choose another feed (see "Choosing the data feed for each broker"). The setup groups below follow the order of the tick boxes. SIMULATION ACCOUNT holds the practice account's starting balance and buying power and the button that resets it (see "Simulation: a practice account without a broker").
 NinjaTrader settings include bridge URL, default account, allowed accounts, and live-account access. Alpaca uses account rows with credentials and Paper selection. Schwab links to application setup and reconnect. These choices affect which connections are available, not the contents of external broker accounts.
 
 
 
 ## General
 
-Default symbol, default quantity, DOM visible levels, and flatten offset define initial display/execution inputs. Order sounds toggle audio feedback. Reconciler controls automatic resizing of existing protection after fills. Confirm first live order is a confirmation aid, not a complete trading lock. Always on top and font scale affect windows. Logging controls file output, size, and retention; some logging changes require restart.
+Default symbol, default quantity, DOM visible levels, and flatten offset define initial display/execution inputs. Order sounds toggle audio feedback. Reconciler controls automatic resizing of existing protection after fills. **Privacy mode (show only the last 3 characters of account numbers)** shows each account number as three dots and its last three characters in the main window's account box, Account Details, Margin, Performance, Trade Review and Trade Copier once you press Save; while it is ticked, the Alpaca keys and NinjaTrader account names on the Brokers tab are hidden too. Always on top and font scale affect windows. Logging controls file output, size, and retention; some logging changes require restart.
 
 
 
@@ -2963,11 +3444,11 @@ Before anything changes, FastDOM copies the current settings files to a dated fo
 
 ## Services and Indicators
 
-Services includes universe and refresh settings for Movers. Available features depend on the installed edition. Indicators chooses defaults for new charts. Saved charts restore their own settings. Order Management contains the active take-profit template. Storage selects the archive/authentication backend and requires restart; it does not copy history.
+Services holds the Movers / Market Desk refresh interval and the optional Finviz Elite token. Available features depend on the installed edition. Indicators chooses defaults for new charts. Saved charts restore their own settings. Order Management contains the active take-profit template. Storage selects the archive/authentication backend and requires restart; it does not copy history.
 
 
 
-**Finviz Elite (Services tab).** Optional. A token saved before Windows was reinstalled, or before the FastDOM folder was moved to another PC or Windows account, cannot be read: the status line says so, FastDOM uses the free version, and pasting the token again followed by **Validate** replaces it. If you subscribe to Finviz Elite, paste your token into **Elite token** and press **Validate**: it stores the token and checks it with Finviz in the same step. The **Saved token** line then shows the stored token as eight dots and its last four characters, with "validated · Finviz Elite ON" or "not validated · Finviz Elite OFF", so you can tell which token **Remove token** would delete. You find the token on finviz.com under your profile menu, **API and Exports**. FastDOM stores it with Windows protection for your Windows account (in user-data, not in a settings file), clears the box, and never shows it again or writes it to a log; it is sent only to Finviz. The test makes four small requests a second and a half apart, one for each way Finviz may want an export asked for, and lists what each returned: WORKS with the number of rows and the column titles, or the reason it did not. **Remove token** deletes it from this PC and the Screener goes back to Finviz's free pages. Once the test has succeeded, the Screener uses Elite the next time it is opened; see "With Finviz Elite" under the Screener.
+**Finviz Elite (Services tab).** Optional. A token saved before Windows was reinstalled, or before the FastDOM folder was moved to another PC or Windows account, cannot be read: the status line says so, FastDOM uses the free version, and pasting the token again followed by **Validate** replaces it. If you subscribe to Finviz Elite, paste your token into **Elite token** and press **Validate**: it stores the token and checks it with Finviz in the same step. The **Saved token** line then shows the stored token as eight dots and its last four characters, with "validated · Finviz Elite ON" or "not validated · Finviz Elite OFF", so you can tell which token **Remove token** would delete. You find the token on finviz.com under your profile menu, **API and Exports**. FastDOM stores it with Windows protection for your Windows account (in user-data, not in a settings file), clears the box, and never shows it again or writes it to a log; it is sent only to Finviz. The test makes five small requests a second and a half apart, one for each way Finviz may want an export asked for, and lists what each returned: WORKS with the number of rows and the column titles, or the reason it did not. **Remove token** deletes it from this PC and the Screener goes back to Finviz's free pages. Once the test has succeeded, the Screener uses Elite the next time it is opened; see "With Finviz Elite" under the Screener.
 
 ## Background tab
 
@@ -3071,7 +3552,7 @@ If a model name is visible but analysis fails, inspect AI readiness (Configurati
 
 ## Audio
 
-Squawk and order sounds depend on Windows audio output. A logged event without speech suggests output/synthesizer trouble; no event can simply mean no qualifying condition. Check the specific toggle, completed-bar cadence, and volume. Email alerts use SMTP and are unrelated to Windows speaker settings.
+Squawk and order sounds depend on Windows audio output. A logged event without speech suggests output/synthesizer trouble; no event can simply mean no qualifying condition. Check the specific toggle, completed-bar cadence, and volume. Email alerts are sent by FastDOM's email service to your verified address in Beta and through your SMTP settings in Developer; either way they are unrelated to Windows speaker settings.
 
 
 
@@ -3115,19 +3596,17 @@ The isolated storage-preview window can be launched by development verification.
 
 ## About and support
 
-More > About contains the application's identity and support contact. Include edition/build, Windows environment, broker/data provider, reproducible steps, timestamps, and redacted messages when asking for help. Never include API secrets, passwords, refresh/access tokens, or a live authentication database.
+More > About shows the application's identity and build ID. How to reach support is under "Support | Contact support". Include edition/build, Windows environment, broker/data provider, reproducible steps, timestamps, and redacted messages when asking for help. Never include API secrets, passwords, refresh/access tokens, or a live authentication database.
 
 
 
-## Scope of this first edition
+## Scope of this guide
 
 This manual covers the current user-facing windows, major controls, indicators, setup paths, and common failures. It is not an exhaustive broker API reference or a guarantee of every configuration's behavior. Customized scripts, provider changes, experimental features, and future releases can differ. The actual configured script, current status, and broker-confirmed state take precedence over a generic example.
 
 
 
-The guide is bundled with the build so it works offline. Future releases can expand it with screenshots, walkthroughs, and revised behavior. The original older UserGuide file is not the authoritative description of new controls; this in-app guide is the first consolidated help edition for the current implementation.
-
-
+The guide is bundled with the build so it works offline, and it describes the build it came with. Where an older FastDOM document differs, this in-app guide is the one that describes the current controls.
 
 
 
@@ -3185,7 +3664,7 @@ If a local AI request fails after starting, Automatic offers **Retry with hosted
 
 
 
-The question, enabled app context, and up to four recent conversation messages are sent through the selected provider, together with relevant documentation. Hosted mode sends these to FastDOM's help server and DeepSeek. Local mode sends them through your AI provider account without contacting FastDOM hosted help. Never include passwords, API keys, authorization URLs, tokens, or account details. The chat is kept in memory and cleared when this window closes. **New chat** clears the current conversation. **Cancel** stops waiting; any partial answer is incomplete.
+The question, enabled app context, and up to four recent conversation messages are sent through the selected provider, together with relevant documentation. Hosted mode sends these to FastDOM's help server and DeepSeek. Local mode sends them through your AI provider account without contacting FastDOM hosted help. Never include passwords, API keys, authorization URLs, tokens, or account details. The chat is kept in memory and cleared when this window closes. The **＋** button at the top right (New chat) clears the current conversation. **Stop**, below the question box, stops waiting; any partial answer is incomplete.
 
 
 
@@ -3193,9 +3672,7 @@ Answers may be wrong or incomplete. Verify important instructions against the li
 
 
 
-
-
-# Help | Report a problem and support IDs
+# Support | Report a problem and support IDs
 
 
 
@@ -3224,313 +3701,3 @@ Keep or copy the returned **FD- support ID** and include it when contacting supp
 
 
 **Analyze in Ask FastDOM** opens a separate chat with this report attached; press Send to request analysis. The selected AI provider receives the report text and at most the last 100 retained events, not the reply email or screenshot. Local AI still uses cloud processing. The assistant can explain observations, hypotheses and missing evidence. It cannot trade or change settings. A historical report, UI marker or accepted request does not establish a current broker fill or working order; verify broker state. Contact support for unresolved issues, using the support ID.
-
-
-
-Chart resizing preserves the familiar wide layout: risk buttons sit beside the OHLC/volume text, and Manage/Squawk/drawing controls stay on the right. In narrower windows, controls wrap and the risk buttons move to a separate row to avoid overlap.
-
-
-
-### Closing with virtual protection
-
-Virtual stops are monitored by FastDOM and are not broker-held stop orders. They do not survive a restart or crash. When virtual protection is active, an exit is pending, or a protection change is in progress, an update cannot automatically close FastDOM. Closing the main window warns you and defaults to keeping the app running. Check your positions and broker orders before explicitly choosing to close and lose virtual protection. Older running builds must be closed manually before updating; the publisher never force-kills them.
-
-# Trading | Replacement and execution messages
-
-
-
-## Verify executions separately from working protection
-
-
-
-Take 1 with a resting target moves the farthest target tranche to a marketable
-
-limit; it does not necessarily exit one share. If that target fills during the
-
-change, FastDOM verifies the broker's execution and reports the actual filled
-
-quantity and average price. A partial fill or uncertain replacement requires
-
-checking the remaining orders at the broker. A confirmed target fill does not
-
-certify protection for the rest of the position.
-
-
-
-A cancellation rejected because the old order was replaced is not a rejection
-
-of the trade. FastDOM must verify the replacement before declaring cancellation
-
-complete. If the replacement identity is unavailable, the cancellation/flatten
-
-workflow stays unresolved rather than sending another close. This reconciliation
-
-hold is local to the running session; restarting is not proof that the broker
-
-orders have been resolved. Verify orders and positions directly with the broker.
-
-
-
-Long option descriptions in Account Positions wrap within the symbol column.
-
-Hovering the description shows the complete broker symbol.
-
-
-
-
-
-# Options | Close an existing spread
-
-
-
-## One net closing order
-
-
-
-In Options Trader, select **Close existing spread…**. Load the selected account's
-
-holdings and select the two to four contracts you want to close together. For a
-
-vertical, select its long and short contracts and leave Contracts per spread at 1.
-
-Set Spreads, refresh quotes, choose the combined net debit or credit limit and
-
-Day/GTC, then review the complete ticket. This sends one Schwab multi-leg closing
-
-order; no individual-leg fallback is used. The displayed total excludes fees.
-
-**Refresh quotes** also fills the **Estimated P/L** card beside the price controls, for the selected closing quantity before fees. It follows your edits to the net limit and to debit or credit, and shows Unavailable when a quote or the broker's cost is missing. Changing the quantity requires refreshing quotes again.
-
-The ticket and the confirmation state what the close locks in: the net price the spread was opened at (from the broker's average fill prices) and the estimated P/L at the entered limit, before fees. If the broker reports no average cost for a leg, the line says the estimate is unavailable; it never blocks the close.
-
-After a close is sent, the window holds the contracts in that order: it will not quote or review them again, and says so, because a second close for the same contracts could double the order. Other positions in the list can still be closed from the same window. Selecting different contracts clears the limit price, so refresh quotes to price the new spread and check whether it is a debit or a credit. To close the same contracts again (for example after cancelling the first order at the broker), check Orders, then close and reopen the window.
-
-
-
-The app refreshes quotes and verifies holdings and outstanding orders before sending.
-
-If the account changes, quotes are stale, a leg is no longer held or an order already
-
-uses those contracts, submission is blocked. Check Orders for fills or Change price….
-
-Accepted does not mean filled. After an uncertain outcome, check your broker before
-
-retrying. Other brokers are not supported by this spread-close screen.
-
-
-
-
-
-# Trading | Flatten, exits and DOM guards
-
-
-
-## Flatten execution and verification
-
-
-
-Flatten is built for speed. It sends cancels for the symbol's working orders and reads
-
-the live position at the same time, then closes the position at market (a marketable
-
-limit outside regular hours). Schwab waits up to five seconds for broker-confirmed
-
-cancellations because a cancellation acknowledgement can leave shares reserved by
-
-the old exits. It then refreshes the position before sizing the close when exits were
-
-present. Other brokers retain the acknowledgement-based fast path. A cancel the
-
-broker rejects outright or cannot confirm is shown as a FLATTEN WARNING
-
-before the close; the close is still sent. A few seconds after the close FastDOM
-
-sweeps the symbol's orders again and warns about anything still working ("after the
-
-close"). Check that warning at the broker; a surviving exit that fills later would
-
-open an opposite position.
-
-
-
-A submitted or accepted close is not a confirmed fill. A same-direction position
-
-still present at the post-close check is reported as FLATTEN INCOMPLETE; inspect the
-
-close order and position. FastDOM does not blindly submit a duplicate close.
-
-
-
-Because the close is sized from a position read taken while the cancels are in flight,
-
-an exit that fills in that instant can make the close over-sell and leave a small
-
-position on the opposite side. The post-close check always reports this ("FLATTEN
-
-OVER-CLOSED … you are now Short 3"). With **Configuration > General > Flatten:
-
-auto-close any opposite position it leaves behind** turned on, FastDOM also sends one
-
-market order (marketable limit outside regular hours) to close that residual and says
-
-so ("FLATTEN AUTO-CORRECT"). Correction requires broker confirmation that the original
-
-close is terminal and the other orders are cleared, followed by a fresh position read.
-
-If the close is still working, partially filled, replaced, or cannot be verified,
-
-FastDOM withholds correction and tells you to check the position and orders at the broker.
-
-It never sends more than one correction per Flatten; if
-
-no usable quote is available for an after-hours correction it tells you to close the
-
-residual manually. Reverse, Secure and Bracket keep their stricter rule and do not send new
-
-orders while a cancellation is unconfirmed.
-
-
-
-## Exits that would exceed the position
-
-
-
-On Schwab, a DOM or chart sell limit (buy limit on a short) that, together with the
-
-bracket exits already working, would exceed the position is not sent. The message
-
-starts with "Not sent" and explains why: Schwab cancels the resting bracket exits when
-
-exits exceed the position. Move an existing target instead, or reduce or cancel an
-
-exit first. Plain resting limits, market orders, hot buttons and Take 1 are not
-
-affected.
-
-
-
-## Clicks right after a drag
-
-
-
-A left click on the DOM within half a second of releasing a drag never places an
-
-order; a toast says the click was ignored. Click again to place. This stops a double
-
-click or a bouncing mouse button from creating an order at the drop price.
-
-
-
-# Trading | Bracket placement sound
-
-
-
-## One cue per placement
-
-
-
-Regular accepted buys and sells play their placement cue from every entry surface, including DOM and chart clicks, when Order sounds is enabled. The cue confirms acceptance, not a fill.
-
-
-
-Placing a bracket or Secure ladder plays the placement cue once, on its first
-
-accepted order, regardless of the number of profit targets. A combined entry and
-
-bracket action shares that cue. Separate placement actions still sound separately.
-
-Every execution plays its own chime once per order: a rising triple for a buy fill
-
-(including covers and buy stops) and a falling triple for a sell fill (including
-
-sell stops). Rejection sounds are unchanged. The placement cue
-
-does not mean that every protection leg was accepted; check the status and Orders
-
-for incomplete protection.
-
-
-
-
-
-# Options Trader | Shared AI assessment
-
-
-
-## Ranking and setup quality
-
-
-
-AI score list and the selected ticket share an assessment for the same spread, entry price, underlying price and quote snapshot. Scores use one rubric: Strong 80-100, Reasonable 60-79, Marginal 40-59, Poor 0-39. Highest ranked in a scan does not mean a profitable trade. The AI can decline to shortlist any candidate; the screen then says No attractive setup identified.
-
-
-
-Use loads the scored candidate and its assessment. Refresh assessment reuses unchanged inputs; Refresh quotes loads a new snapshot and clears the old scan. Changed inputs or AI provider/model require a new assessment. The ticket shows the previous score when reassessed. Assessment is per spread; position quantity still scales the displayed payoff and risk.
-
-
-
-Break-even movement and payoff are calculated. AI commentary is advisory. Chart, news, earnings and a directional thesis are not evaluated, and model probability is not a calibrated forecast. Neither the score nor ranking establishes expected return. Invalid AI responses do not create recommendations. AI never submits or blocks an order.
-
-
-
-### Configure chart timeframes
-
-In Chart Timeframes, set **Each candle represents** and **Load history for**. History controls how much data is available through the chart's Older history/Latest slider; it does not change the initial 120-candle view. The preview becomes the chart dropdown label; select a row to enter an optional custom name. Add, remove and reorder rows before saving. FastDOM chooses source candles and aggregation automatically.
-
-Candle units include Seconds, Minutes, Hours, Days and Weeks. Daily and weekly candles currently use intervals of one. Intraday history accepts Days or Weeks (seven requested days per week); daily/weekly history accepts supported Months or Years. Available history depends on the provider. Seconds require NinjaTrader history and its bridge currently limits requests to the latest three hours; Schwab and Alpaca do not supply second-candle history. The editor shows this limit and any unsupported combinations before saving. Existing presets retain their source request settings unless their interval or history is changed.
-
-
-# Scanners | ORB Desk
-
-## Use the Desk
-
-Market Movers > ORB DESK adds a read-only assessment to the existing ORB SCAN.
-Run the scan, enter the market benchmark you want to compare against, then Update context.
-The saved ORB SCAN criteria remain authoritative. The strategy watchlists are unchanged.
-The Desk retains up to 60 scan candidates and polls minute history for up to 20, every
-15 seconds while the window remains open. This is not tick streaming. Network timeouts
-can lengthen the interval. Recent bars do not prove exchange-feed completeness.
-
-The table reports pass/fail/unknown eligibility, 1m/5m watch plans, opening-range levels,
-VWAP, same-clock-window volume relative to at least five available prior sessions,
-and strength versus the chosen benchmark measured from the regular-session open.
-A missing minute invalidates the opening range; stale/delayed measurements cannot
-produce a qualified watch. Entry plans stop after the first 15 minutes. Click a row
-for the latest timestamped headline, explanation, source and missing inputs.
-
-## Discretionary research
-
-Analyze shortlist requests public catalyst and sector research from the configured AI
-provider using the captured evidence cutoff. The opinion is timestamped, expires from
-shared context after five minutes and never overrides mechanical eligibility. It is a
-manual refresh, not an automatic streaming AI feed. A new scan invalidates old research.
-Sector comparisons, spread, catalyst interpretation and ATR-history length remain
-explicit missing inputs in the deterministic table; the watch labels are not entry signals.
-
-
-Calls and phase changes are
-journaled locally, including unsuccessful/data-missing states. Closing the window stops
-polling and old assessments expire; no orders are placed, changed or armed.
-
-## Local alert rules and AI drafting
-
-Open **More > Alerts**, the chart's **Alerts** button, or **Create Alert** in Desk or Partner. Desk/Partner copy the text you entered into the alert editor. Describe the condition and select **Draft with AI**, or build it manually. Review the exact symbol, crossing, confirmations, evaluation timing and expiry, then press **Activate reviewed rule**. AI only drafts; no alert is armed by analysis, and no alert places orders.
-
-Supported rules cross above/below a literal price, session VWAP, or the high/low of the first 1 or 5 minutes after 09:30 Eastern. Choose live ticks or completed 1-minute closes. Optional AND conditions require price on the same directional side of VWAP and/or bar volume at least a chosen multiple of the prior 20 completed 1-minute bars. Volume confirmation requires candle-close evaluation and at least 21 session bars. VWAP is a volume-weighted typical price of completed 1-minute bars. Dynamic rules currently support equities during 09:30–16:00 Eastern, not futures sessions or options. Unsupported AI requests are rejected rather than translated into arbitrary indicators or trading instructions.
-
-Rules notify by app sound, toast/activity and saved history. Manage up to 50 saved rules; edit, pause/resume or delete them. New rules expire within 31 days, fire at most once per Eastern session date and stop at their configured total trigger count. Editing and activating a replacement resets that rule's count. The manager also lists existing chart price alerts. Editing a chart alert changes its price/direction in place, preserving its chart line, active/paused state, sound/email settings and original first-quote behavior. Use New to create a richer rule.
-
-FastDOM must remain open with fresh, non-delayed data. No phone app or server is involved. Quotes older than 15 seconds and completed bars more than 90 seconds past their closing time are rejected. History polling runs approximately every 15 seconds plus provider response time; candle-close alerts are not instantaneous. Missing session bars block VWAP/opening-range evaluation. After arming, resuming, restarting, reconnecting or changing data providers, rules establish a new baseline and do not replay crossings that happened while offline. Confirmation must hold on the crossing observation; becoming true later does not trigger. The manager displays waiting states and retains the latest 500 fired events.
-
-
-
-
-### Protection recovery and footprint history (2026-12-04)
-
-After an entry fill, account snapshots can lag. FastDOM rechecks them and shows **PROTECTION UNVERIFIED** if it cannot establish that the add is reflected. A later changed account snapshot resumes reconciliation; quantities always come from broker-reported positions. If a summary already included a fill before its callback, the relationship may remain unverified even when the reported position has stops. Review native position and stop coverage in that case. A symbol the account holds no position in counts as a position of zero, so the first entry of a session is checked like any other. An unverified check does not last: it ends when the next entry fills, or 30 seconds after the notice was first shown. From then on the reported position is used as it is, exits are sized for it, and leftover exits of a closed position are cancelled. When the size of a position changes while its exits rest, the new size is divided among them in proportion to their current sizes, which is the shape the take-profit template gave them, in whole shares or contracts; each stop follows its target. A broker can refuse an exit order for its own reasons. NinjaTrader accounts have a quantity limit per instrument ("Your maximum order quantity has been met ... Limit: 100"); a bracket leg that takes the total past it is rejected by NinjaTrader, FastDOM shows the rejection, and the position is left with exits for less than its size until the limit is raised in the NinjaTrader account or the position is smaller. When NinjaTrader refuses a change to a working order (for example a larger quantity past that limit), FastDOM shows NinjaTrader's reason and leaves the order as it is; the order can still be moved, resized or cancelled afterwards. On startup, enabled protection reconciliation checks native stop coverage and reports **PROTECTION INCOMPLETE** with the covered/required count. This startup check does not automatically replay an interrupted order submission.
-
-Footprint history now follows the selected market-data provider. Switching providers also refreshes Footprint, Market Pulse tape, Big Trades and Time & Sales. SQLite retains older aggregates whose provider was not recorded, but does not display those as another provider's data. Available provider-labelled native trades reconstruct missing closed minutes. Live classification uses the contemporaneous quote when available; reconstructed historical sides without recorded quotes are estimates, using provider aggressor and chronological price direction. Rebuilt candles include the accepted archive's price range and first/last trade times.
-
-An authoritative empty Schwab depth book clears displayed liquidity. If the chart is too small to fit Gamma status beside or below its session labels, the status box is hidden until space becomes available; manually dragged placement remains user-controlled.
-
-If Schwab working exits exceed a newly reported position after a reduction, recovery trims the farthest protective groups first and rechecks before resizing a remaining group. This keeps intermediate replacement quantities within the broker position. Where Schwab rejects an atomic quantity replacement, the existing cancel-and-rebuild operation still has a temporary protection gap; the app verifies cancellation and fresh residual exposure before replacement.
