@@ -76,9 +76,20 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261230-000157-acebc9a4** — December 30, 2026.
+**Beta 20261230-130150-75faccf1** — December 30, 2026.
 
 New in this build:
+
+- **Economic Calendar.** More > Economic Calendar lists the US economic events of the week: jobs, inflation, Federal Reserve decisions and minutes, oil inventories, Treasury auctions, holidays, each with its time on your PC, its importance, the forecast and the result once it is published. Every chart has a small **!** beside News: grey when nothing important is left today, amber for an event of moderate importance, red for a very important one, blinking in its last half hour. With your own AI set up, ASK under the list answers questions such as which events matter and how to trade around their times. The calendar is read from Finviz's public page; no account is needed.
+- **Alpaca: stops and targets follow a changed position.** After Risk Buy with target-and-stop pairs, a partial sale or an added entry could end in "PROTECTION INCOMPLETE" and the sale was refused, because Alpaca does not let a pair change its size. FastDOM now cancels the pair and places it again at the new size.
+- **Alpaca: Reverse works.** Alpaca takes no order that goes through flat, so Reverse cancelled the exits and the order was refused. Now the position is closed first and the other side is sent when the close has filled.
+- **Stop BE does nothing under water.** In Simulation, at Alpaca and at NinjaTrader, Stop BE on a position under water could move the stops to the wrong side of the market, where they filled at once. Now it changes nothing and says why, at every broker.
+- **Order ticket.** Right after a start the ticket could send an order without a symbol; an order without a symbol is now refused everywhere. A Limit order sent after a stop order no longer carries the old stop price.
+- **Simulation on Yahoo prices fills before the open and after the close.** Orders and virtual stops waited because Yahoo's price looked hours old outside the regular session.
+- **BookMap zooms to cents for a stock.** The price range follows the price step: a stock opens at 60 cents and zooms in to 8; futures are unchanged. L2 Heat stands around the best bid and ask of the book, also outside regular hours. In Time & Sales, Min also filters the trades already listed, and the window comes back after a restart like the other order flow windows.
+- **Clearer answers.** A stop dragged to a price where it would trigger at once says so. A chart in seconds on Yahoo says to choose 1 minute or longer or another data feed. Options Trader, the option chain and SpotGamma say when the data feed in use has no option chains. The Trade Copier says when a row is the master itself or when the broker refused a follower's keys. The dates under the small charts in Watch and the ORB column of the Desk can be read whole.
+
+From the first build of December 30:
 
 - **L2 Heat with several symbols.** A tab added with + Symbol could freeze the L2 Heat window, because it kept adding price rows without end. Now a tab adds ten rows when you scroll to its top or bottom edge, up to 400. A new tab opens with the market in the middle and uses the price step of its own symbol, also for futures.
 - **Time & Sales: the newest trade on top.** Trades that arrived together were listed in the wrong order.
