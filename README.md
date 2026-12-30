@@ -76,9 +76,15 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261230-130150-75faccf1** — December 30, 2026.
+**Beta 20261230-151437-7ab2ebe8** — December 30, 2026.
 
 New in this build:
+
+- **25% under Size.** The row of percent buttons under Size on the main window is now 10, 15, 25, 30, 50 and 100%. A button sets Size from that share of your position; it sends no order.
+- **The working sign stands after the page name.** While a window is searching or waiting for the AI, the words with the three moving dots now stand right after the name of the page, in the same place in every window: Desk, Partner, Watchlists, Options Trader, Financials, News, Learn, Performance, SpotGamma, the option chain and the Economic Calendar.
+- **Economic Calendar: Clear beside Ask.** Clear removes the questions and answers, so the next question starts a new conversation. The two ready-made question buttons are gone.
+
+From the second build of December 30:
 
 - **Economic Calendar.** More > Economic Calendar lists the US economic events of the week: jobs, inflation, Federal Reserve decisions and minutes, oil inventories, Treasury auctions, holidays, each with its time on your PC, its importance, the forecast and the result once it is published. Every chart has a small **!** beside News: grey when nothing important is left today, amber for an event of moderate importance, red for a very important one, blinking in its last half hour. With your own AI set up, ASK under the list answers questions such as which events matter and how to trade around their times. The calendar is read from Finviz's public page; no account is needed.
 - **Alpaca: stops and targets follow a changed position.** After Risk Buy with target-and-stop pairs, a partial sale or an added entry could end in "PROTECTION INCOMPLETE" and the sale was refused, because Alpaca does not let a pair change its size. FastDOM now cancels the pair and places it again at the new size.
