@@ -76,9 +76,22 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261230-151437-7ab2ebe8** — December 30, 2026.
+**Beta 20261230-232600-75254ac1** — December 30, 2026.
 
 New in this build:
+
+- **How long an order lasts: Day or GTC.** The TIF list of the order ticket has two entries now, and it also sets the limits you place with a click on the ladder or on a chart. **Day**, where the list stands whenever FastDOM starts, is good for all of the present day; **GTC** stays until it fills or you cancel it. With either, a limit on a stock also trades before the open and after the close; the Ext box is gone. Before, a limit clicked in regular hours was cancelled at the close.
+- **Stops and targets stay overnight.** On a stock, a stop you click and the stop and targets of Risk Buy, Risk Sell and Secure are always GTC. Before, they ended with the regular session. A stop at the broker still triggers in regular hours only.
+- **V-Stop on every chart, for the other hours.** Double-click the chart at a price and press V-Stop, right after Take 1: FastDOM watches that price before the open and after the close and closes the position when it is reached. Press it again to switch it off. In regular hours it leaves the work to stop orders at the broker that cover the position. It works only while FastDOM is running and does not survive a restart.
+- **"Virtual stop" is the one name** for a stop that FastDOM watches itself; messages used to call it synthetic stop. When it is done, it says whether the position is closed or still open without protection.
+- **Watch shows your position** and FastDOM's own stop on each tile.
+- **Order ticket.** It never changes the side by itself, and it warns when a stop is on the wrong side of the market. After a replay, a change of broker or a new price source it no longer keeps the old price.
+- **Chart VWAP starts over with the trading day:** at 20:00 New York time for a stock, 18:00 for a future.
+- **Options Trader and the option chain** open on the first expiration that is still open, also in the evening of an expiration day.
+- **Reset of the hot buttons keeps their keyboard shortcuts.** Resetting only the buttons took Ctrl+F from Flatten.
+- **Smaller repairs.** The calendar mark beside News has a picture for each state. The book indicators of a chart measure around the middle of the order book, so they are right outside regular hours. Alert texts show cents in full. The pin in Watch shows its pin.
+
+From the third build of December 30:
 
 - **25% under Size.** The row of percent buttons under Size on the main window is now 10, 15, 25, 30, 50 and 100%. A button sets Size from that share of your position; it sends no order.
 - **The working sign stands after the page name.** While a window is searching or waiting for the AI, the words with the three moving dots now stand right after the name of the page, in the same place in every window: Desk, Partner, Watchlists, Options Trader, Financials, News, Learn, Performance, SpotGamma, the option chain and the Economic Calendar.
