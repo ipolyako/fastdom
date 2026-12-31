@@ -76,9 +76,17 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261230-232600-75254ac1** — December 30, 2026.
+**Beta 20261231-114336-30c75a7c** — December 31, 2026.
 
 New in this build:
+
+- **Alpaca: a closing order or stop refused right after a cancel is sent again.** Alpaca needs a moment to release the shares of a cancelled order. Flatten could be refused in that moment and leave the position open without its stop, and a stop and target that were being changed to a new size could be missing afterwards. FastDOM now sends the refused order again for up to a second, and it checks a second time when a cancel was not confirmed. If a stop is still missing, it says so. If you trade at Alpaca, install this build.
+- **Trade Copier follows your changes.** A stop or target you drag or cancel after Risk Buy, x Cancel and Cancel All in the Orders window, and V-Stop now reach every follower. When a follower has no matching exit, or Stop BE is refused, COPY FAIL says so. Positions an account already held when copying was turned on no longer raise the alarm.
+- **A second Risk Buy or Risk Sell is no longer refused for its price.** Schwab does not take a buy at exactly the price of your own waiting sale. When the price of an added entry met one of your targets, the order was refused. It now goes one cent beside it. If a broker refuses an added entry, you see the reason at once, and your stop and targets stay as they were.
+- **ORB DESK rates the opening again.** For stocks that trade overnight the opening volume was missing or wrong, and fresh stocks were refused as delayed. After the first 15 minutes the plan says that the entry window is over.
+- **Smaller repairs.** Choosing an archive database checks the file before it is saved. The last message of one broker no longer stays on the screen after you change to another. A spread on prices that cannot be used for an order says why it is refused.
+
+From the fourth build of December 30:
 
 - **How long an order lasts: Day or GTC.** The TIF list of the order ticket has two entries now, and it also sets the limits you place with a click on the ladder or on a chart. **Day**, where the list stands whenever FastDOM starts, is good for all of the present day; **GTC** stays until it fills or you cancel it. With either, a limit on a stock also trades before the open and after the close; the Ext box is gone. Before, a limit clicked in regular hours was cancelled at the close.
 - **Stops and targets stay overnight.** On a stock, a stop you click and the stop and targets of Risk Buy, Risk Sell and Secure are always GTC. Before, they ended with the regular session. A stop at the broker still triggers in regular hours only.
