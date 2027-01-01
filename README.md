@@ -76,11 +76,24 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261231-114336-30c75a7c** — December 31, 2026.
+**Beta 20261231-190649-aa178885** — December 31, 2026.
 
 New in this build:
 
-- **Alpaca: a closing order or stop refused right after a cancel is sent again.** Alpaca needs a moment to release the shares of a cancelled order. Flatten could be refused in that moment and leave the position open without its stop, and a stop and target that were being changed to a new size could be missing afterwards. FastDOM now sends the refused order again for up to a second, and it checks a second time when a cancel was not confirmed. If a stop is still missing, it says so. If you trade at Alpaca, install this build.
+- **Flatten pressed while another order fills.** When an order of the same symbol filled in the moment Flatten was working, for example the closing order of Reverse, the same shares could be sold twice, and the account ended on the other side. Flatten now reads the position again before it closes. Install this build, whichever broker you use.
+- **Risk Sell while you are long, Risk Buy while you are short.** Outside regular hours the new stop could be set on the old position and close it at once. FastDOM now waits until the new order has filled. And when one order turns a position around, which futures at NinjaTrader allow, the stop and targets of the old position are cancelled; before, they stayed and could add to the new one.
+- **Alpaca: your orders go first.** Alpaca takes 200 requests a minute for each account. After many orders within a minute, the closing order of a virtual stop or the second half of Reverse could be refused. FastDOM now keeps room for orders and lets its own readings wait.
+- **Alpaca: trade through the night.** Alpaca trades stocks from Sunday 20:00 to Friday 20:00 New York time. Flatten, Reverse, Take 1, the market and percentage buttons and V-Stop now work in all these hours on an Alpaca account. Schwab is unchanged.
+- **Alpaca: options.** Single options and spreads can be sent, changed and closed on an Alpaca account when its data feed is Schwab, because an order needs live option prices. Spreads need options level 3 at Alpaca.
+- **Performance and Learn with every broker.** They stayed empty for Alpaca and NinjaTrader accounts. FastDOM now keeps the fills of these accounts too, from this build on.
+- **A smaller position gives up the farthest target first,** at every broker. Before, only Schwab accounts worked this way and elsewhere every target became smaller.
+- **A stop placed by hand beside your targets** is linked with them at Alpaca and NinjaTrader too, as at Schwab, so the position is not closed twice.
+- **Learn suggests a film.** When your trades of the day show a habit that one of our Trading Therapy cartoons is about, the AI review ends with that film and a Watch button.
+- **A virtual stop that cannot act says so.** It needs a live price with a bid and an ask. When only delayed or incomplete prices arrive, you now see VIRTUAL STOP CANNOT ACT.
+
+From the first build of December 31:
+
+- **Alpaca: a closing order or stop refused right after a cancel is sent again.** Alpaca needs a moment to release the shares of a cancelled order. Flatten could be refused in that moment and leave the position open without its stop, and a stop and target that were being changed to a new size could be missing afterwards. FastDOM now sends the refused order again for up to a second, and it checks a second time when a cancel was not confirmed. If a stop is still missing, it says so.
 - **Trade Copier follows your changes.** A stop or target you drag or cancel after Risk Buy, x Cancel and Cancel All in the Orders window, and V-Stop now reach every follower. When a follower has no matching exit, or Stop BE is refused, COPY FAIL says so. Positions an account already held when copying was turned on no longer raise the alarm.
 - **A second Risk Buy or Risk Sell is no longer refused for its price.** Schwab does not take a buy at exactly the price of your own waiting sale. When the price of an added entry met one of your targets, the order was refused. It now goes one cent beside it. If a broker refuses an added entry, you see the reason at once, and your stop and targets stay as they were.
 - **ORB DESK rates the opening again.** For stocks that trade overnight the opening volume was missing or wrong, and fresh stocks were refused as delayed. After the first 15 minutes the plan says that the entry window is over.
