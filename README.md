@@ -76,11 +76,17 @@ This early Beta is **unsigned**. Windows may display an unknown-publisher warnin
 
 ## Current release
 
-**Beta 20261231-190649-aa178885** — December 31, 2026.
+**Beta 20270101-173306-9d37eb6d** — January 1, 2027.
 
 New in this build:
 
-- **Flatten pressed while another order fills.** When an order of the same symbol filled in the moment Flatten was working, for example the closing order of Reverse, the same shares could be sold twice, and the account ended on the other side. Flatten now reads the position again before it closes. Install this build, whichever broker you use.
+- **Chart days are trading days.** 3D, 5D and every other chart span in days now counts days on which the market traded. Before, it counted calendar days, so a 3D chart on a Monday or after a holiday showed fewer days of trading than its name says.
+- **Flatten says when its order is still filling.** A large closing order can fill in parts. FastDOM used to report FLATTEN INCOMPLETE in the middle of it. It now shows how many shares are left, and then that the order has filled. FLATTEN INCOMPLETE appears only when the position really stays open. How Flatten closes a position has not changed, and you can press it again at any time.
+- **No Bracket in the order ticket.** The Type list is down to Market, Limit, StopMarket, StopLimit and MarketableLimit. For an entry with a stop and targets, use Risk Buy or Risk Sell; they work as before.
+
+From the second build of December 31:
+
+- **Flatten pressed while another order fills.** When an order of the same symbol filled in the moment Flatten was working, for example the closing order of Reverse, the same shares could be sold twice, and the account ended on the other side. Flatten now reads the position again before it closes. If your build is older than this, install the new one, whichever broker you use.
 - **Risk Sell while you are long, Risk Buy while you are short.** Outside regular hours the new stop could be set on the old position and close it at once. FastDOM now waits until the new order has filled. And when one order turns a position around, which futures at NinjaTrader allow, the stop and targets of the old position are cancelled; before, they stayed and could add to the new one.
 - **Alpaca: your orders go first.** Alpaca takes 200 requests a minute for each account. After many orders within a minute, the closing order of a virtual stop or the second half of Reverse could be refused. FastDOM now keeps room for orders and lets its own readings wait.
 - **Alpaca: trade through the night.** Alpaca trades stocks from Sunday 20:00 to Friday 20:00 New York time. Flatten, Reverse, Take 1, the market and percentage buttons and V-Stop now work in all these hours on an Alpaca account. Schwab is unchanged.

@@ -1077,6 +1077,10 @@ close order and position. FastDOM does not blindly submit a duplicate close.
 
 
 
+A large close can fill in parts. While it does, the message is **FLATTEN (symbol): closing order still filling, 21 left.**, and then **FLATTEN (symbol): the closing order has filled.** FastDOM watches it for about ten seconds; when shares are still held after that, or the rest of the order is cancelled, FLATTEN INCOMPLETE follows. A closing order of which nothing has filled gets FLATTEN INCOMPLETE at once. Flatten can be pressed again at any time during this.
+
+
+
 Nothing is read from the broker ahead of a Flatten: the button, its shortcut and the chart's Flatten go straight to it. Flatten itself begins with one read of the account, to see which position is meant. A broker now and then answers a read with an error (Schwab about one in a thousand). When that first read fails, Flatten asks once more at once and goes on. Only when the second read fails too does it stop with **FLATTEN FAILED**, and the working exits are then left in place.
 
 While Flatten is closing a position, the orders it is about to cancel cannot be changed. A stop or target dragged on the DOM or the chart, or resized by a button that was still at work (Take 1, for one), stays as it was, and the change answers **Not changed: Flatten is closing the position.** Flatten cancels the order a moment later. This holds from the Flatten press until its closing order has gone out. The reason is the broker's numbering: Schwab gives a changed order a new number, and a cancel sent under the old number is then refused, so a stop moved at that moment would go on working and could fill beside Flatten's closing order. An order you place after pressing Flatten is a new trade and can be moved as always. A change that was already on its way to the broker when you pressed Flatten cannot be held back: Flatten's cancel of that order is then refused, and FastDOM sends the cancel again under the order's new number the moment it knows it. Flatten does not wait for that; if the order is still working when the closing order goes out, **FLATTEN WARNING** names it.
@@ -1611,7 +1615,7 @@ A candle needs a trade. A minute in which nobody traded has no candle, so a cont
 
 
 
-For minute/hour charts, the selected history span bounds the displayed candles, including cached history and live updates. A 5m · 3D selection means five-minute candles over three calendar days, not a fixed quota of 864 candles. Weekends and closed sessions reduce the count. The current NinjaTrader bridge requests that selected calendar span without adding older sessions; update the bridge, compile it in NinjaTrader and restart NinjaTrader to activate this behavior. Provider delays and missing history can still affect loading.
+For minute/hour charts, the selected history span bounds the displayed candles, including cached history and live updates. A span in days counts trading days: **5m · 3D** holds five-minute candles of the last three trading days, today included; some data sources also give the last hours of the day before them. Weekends and market holidays are passed over, so on a Monday a 5D chart still shows five days of trading. The few hours futures trade on some holidays are shown and do not count as a day. Yahoo keeps one-minute candles for seven days only, so a 1m · 5D chart on Yahoo can be shorter after a holiday. Until January 1, 2027 a span counted calendar days. The levels that FastDOM works out from a span in days (support and resistance, trendlines, ATR of higher timeframes) use the same trading days. The NinjaTrader bridge is asked for the calendar days that hold the span; update the bridge, compile it in NinjaTrader and restart NinjaTrader to activate this behavior. Provider delays and missing history can still affect loading.
 
 
 
@@ -1629,7 +1633,7 @@ Chart resizing preserves the familiar wide layout: risk buttons sit beside the O
 
 ## Reading the plot
 
-The top quote/candle header describes the selected or current candle. The legend identifies enabled overlays. Candles show open, high, low, and close; volume occupies its own area. Auxiliary indicators can add panels beneath price. A timeframe such as **1m · 5D** loads five days of one-minute candles, but opens on the latest 120 candles so the bars remain readable (or on your own zoom when **Chart zoom on symbol switch** keeps it). The status line shows how many candles are visible and how many are loaded. Use Z-/Z+ to change candle density and the Older history/Latest slider to move through the loaded range. A chart scrolled into history can show old bars while the live quote continues elsewhere.
+The top quote/candle header describes the selected or current candle. The legend identifies enabled overlays. Candles show open, high, low, and close; volume occupies its own area. Auxiliary indicators can add panels beneath price. A timeframe such as **1m · 5D** loads five trading days of one-minute candles, but opens on the latest 120 candles so the bars remain readable (or on your own zoom when **Chart zoom on symbol switch** keeps it). The status line shows how many candles are visible and how many are loaded. Use Z-/Z+ to change candle density and the Older history/Latest slider to move through the loaded range. A chart scrolled into history can show old bars while the live quote continues elsewhere.
 
 
 
